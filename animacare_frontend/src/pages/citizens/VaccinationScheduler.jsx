@@ -226,7 +226,7 @@ const VaccinationScheduler = () => {
       {/* ═══════ Step 1: Appointment Check-In ═══════ */}
       <div className="vacc-form-section">
         <h2>🏥 Step 1 — Appointment Check-In</h2>
-        <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.85rem', marginBottom: '1rem' }}>
+        <p style={{ color: 'rgba(0,0,0,0.45)', fontSize: '0.85rem', marginBottom: '1rem' }}>
           Search for the animal by name, breed, or owner to pull up their profile.
         </p>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
@@ -239,7 +239,7 @@ const VaccinationScheduler = () => {
             className="vacc-search-input"
             style={{
               flex: 1, padding: '0.75rem 1rem', borderRadius: 10,
-              border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)',
+              border: '1px solid rgba(0,0,0,0.1)', background: 'rgba(0,0,0,0.05)',
               color: '#fff', fontSize: '0.9rem'
             }}
           />
@@ -255,16 +255,16 @@ const VaccinationScheduler = () => {
               <div key={pet.id} onClick={() => { setSelectedPet(pet); setCheckedVaccines([]); }}
                 style={{
                   display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.85rem 1.25rem',
-                  background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)',
+                  background: 'rgba(0,0,0,0.03)', border: '1px solid rgba(0,0,0,0.08)',
                   borderRadius: 12, cursor: 'pointer', transition: 'all 0.2s',
                 }}
                 onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(129,140,248,0.4)'}
-                onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'}
+                onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(0,0,0,0.08)'}
               >
                 <span style={{ fontSize: '1.8rem' }}>{SPECIES_EMOJI[(pet.species || '').toLowerCase()] || '🐾'}</span>
                 <div>
-                  <div style={{ fontWeight: 700, color: '#fff' }}>{pet.name} <span style={{ color: 'rgba(255,255,255,0.4)', fontWeight: 400, fontSize: '0.82rem' }}>({pet.species}{pet.breed ? ` • ${pet.breed}` : ''})</span></div>
-                  <div style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.4)' }}>
+                  <div style={{ fontWeight: 700, color: '#fff' }}>{pet.name} <span style={{ color: 'rgba(0,0,0,0.4)', fontWeight: 400, fontSize: '0.82rem' }}>({pet.species}{pet.breed ? ` • ${pet.breed}` : ''})</span></div>
+                  <div style={{ fontSize: '0.78rem', color: 'rgba(0,0,0,0.4)' }}>
                     {pet.gender || 'Unknown gender'} • DOB: {pet.dob || 'N/A'}
                   </div>
                 </div>
@@ -292,7 +292,7 @@ const VaccinationScheduler = () => {
             </div>
             <div>
               <h3 style={{ color: '#fff', margin: 0, fontSize: '1.15rem' }}>{selectedPet.name}</h3>
-              <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.82rem', marginTop: '0.2rem' }}>
+              <div style={{ color: 'rgba(0,0,0,0.5)', fontSize: '0.82rem', marginTop: '0.2rem' }}>
                 {selectedPet.species}{selectedPet.breed ? ` • ${selectedPet.breed}` : ''} • {selectedPet.gender || 'Unknown'} • DOB: {selectedPet.dob || 'N/A'}
               </div>
             </div>
@@ -301,21 +301,21 @@ const VaccinationScheduler = () => {
           {/* Auto-calculated vitals */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
             <div style={{ background: 'rgba(74,222,128,0.06)', border: '1px solid rgba(74,222,128,0.15)', borderRadius: 12, padding: '1rem' }}>
-              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Calculated Age</div>
+              <div style={{ fontSize: '0.7rem', color: 'rgba(0,0,0,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Calculated Age</div>
               <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#4ade80', marginTop: '0.25rem' }}>{ageInfo?.label}</div>
             </div>
             <div style={{ background: 'rgba(129,140,248,0.06)', border: '1px solid rgba(129,140,248,0.15)', borderRadius: 12, padding: '1rem' }}>
-              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Gender Check</div>
+              <div style={{ fontSize: '0.7rem', color: 'rgba(0,0,0,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Gender Check</div>
               <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#818cf8', marginTop: '0.25rem' }}>{selectedPet.gender || 'Not specified'}</div>
             </div>
             <div style={{ background: 'rgba(34,211,238,0.06)', border: '1px solid rgba(34,211,238,0.15)', borderRadius: 12, padding: '1rem' }}>
-              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Visit Date</div>
+              <div style={{ fontSize: '0.7rem', color: 'rgba(0,0,0,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Visit Date</div>
               <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#22d3ee', marginTop: '0.25rem' }}>{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
             </div>
           </div>
 
           <button onClick={() => setSelectedPet(null)} style={{
-            background: 'none', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.5)',
+            background: 'none', border: '1px solid rgba(0,0,0,0.1)', color: 'rgba(0,0,0,0.5)',
             padding: '0.4rem 0.85rem', borderRadius: 8, cursor: 'pointer', fontSize: '0.78rem'
           }}>✕ Change Animal</button>
         </div>
@@ -325,7 +325,7 @@ const VaccinationScheduler = () => {
       {selectedPet && (
         <div className="vacc-form-section">
           <h2>💉 Step 4 — Confirm Injections Given Today</h2>
-          <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.85rem', marginBottom: '1rem' }}>
+          <p style={{ color: 'rgba(0,0,0,0.45)', fontSize: '0.85rem', marginBottom: '1rem' }}>
             Check the injections you administered during this visit. The system will auto-generate the future timeline.
           </p>
 
@@ -340,8 +340,8 @@ const VaccinationScheduler = () => {
                 <label key={v.key} style={{
                   display: 'flex', alignItems: 'center', gap: '0.85rem',
                   padding: '0.85rem 1.25rem', borderRadius: 12, cursor: 'pointer',
-                  background: checkedVaccines.includes(v.key) ? 'rgba(74,222,128,0.08)' : 'rgba(255,255,255,0.03)',
-                  border: `1px solid ${checkedVaccines.includes(v.key) ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.06)'}`,
+                  background: checkedVaccines.includes(v.key) ? 'rgba(74,222,128,0.08)' : 'rgba(0,0,0,0.03)',
+                  border: `1px solid ${checkedVaccines.includes(v.key) ? 'rgba(74,222,128,0.3)' : 'rgba(0,0,0,0.06)'}`,
                   transition: 'all 0.2s',
                 }}>
                   <input
@@ -380,7 +380,7 @@ const VaccinationScheduler = () => {
         </h2>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '3rem', color: 'rgba(255,255,255,0.3)' }}>Loading schedules...</div>
+          <div style={{ textAlign: 'center', padding: '3rem', color: 'rgba(0,0,0,0.3)' }}>Loading schedules...</div>
         ) : schedules.length === 0 ? (
           <div className="vacc-empty-state">
             <div className="emoji-large">🩺</div>
@@ -476,7 +476,7 @@ const VaccinationScheduler = () => {
                                       return <span style={{ fontSize: '0.68rem', color: '#ef4444', fontWeight: 700, padding: '0.2rem 0.5rem', borderRadius: 5, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}>⚠ Missed</span>;
                                     } else {
                                       return (
-                                        <span style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.25)', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.15rem' }}>
+                                        <span style={{ fontSize: '0.68rem', color: 'rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.15rem' }}>
                                           <span style={{ fontSize: '0.6rem', opacity: 0.7 }}>🔒 Locked</span>
                                           <span style={{ fontSize: '0.58rem' }}>{daysUntil}d away</span>
                                         </span>

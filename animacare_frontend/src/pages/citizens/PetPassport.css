@@ -16,9 +16,9 @@
   gap: 0.75rem;
   margin-bottom: 2.5rem;
   padding: 2rem;
-  background: var(--md-surface-container);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--radius-md);
+  background: #f8f9fd;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
   position: relative;
   overflow: hidden;
 }
@@ -27,7 +27,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom right, rgba(139, 92, 246, 0.05), transparent);
+  background: linear-gradient(to bottom right, rgba(0, 189, 86, 0.03), transparent);
   pointer-events: none;
 }
 
@@ -35,12 +35,12 @@
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  background: rgba(208, 188, 255, 0.05); /* md-primary 5% */
-  border: 2px dashed var(--md-primary);
+  background: rgba(0, 189, 86, 0.05);
+  border: 2px dashed var(--accent-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--md-primary);
+  color: var(--accent-primary);
   cursor: pointer;
   transition: all 0.3s ease;
   overflow: hidden;
@@ -48,8 +48,8 @@
 }
 
 .avatar-preview:hover {
-  border-color: var(--md-tertiary);
-  box-shadow: 0 0 15px rgba(255, 176, 205, 0.3); /* md-tertiary glow */
+  border-color: var(--accent-secondary);
+  box-shadow: 0 0 15px rgba(32, 125, 255, 0.2);
   transform: scale(1.05);
 }
 
@@ -60,7 +60,7 @@
 }
 
 .avatar-upload p {
-  color: var(--md-on-surface-variant);
+  color: var(--text-secondary);
   font-size: 0.9rem;
   z-index: 1;
 }
@@ -78,18 +78,19 @@
   }
 }
 
-/* Local Form Control Styles matching design template */
+/* Local Form Control Styles matching petsitting design */
 .passport-container .form-control {
-  background: rgba(14, 14, 19, 0.65) !important;
-  border: 1px solid var(--md-outline-variant) !important;
-  border-radius: var(--radius-md) !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  border-radius: 5px !important;
   padding: 0.8rem 1rem !important;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  box-shadow: none !important;
+  color: var(--text-primary) !important;
 }
 
 .passport-container .form-control:focus {
-  border-color: var(--md-primary) !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 0 0 3px rgba(0, 189, 86, 0.15) !important;
 }
 
 .form-actions {
@@ -97,7 +98,7 @@
   justify-content: center;
   gap: 1rem;
   margin-top: 2rem;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
   padding-top: 2rem;
 }
 

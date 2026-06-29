@@ -61,7 +61,7 @@ const municipalityZones = {
     },
     {
       type: "Feature",
-      properties: { name: "Kochi Municipal Corporation", color: "#8b5cf6" },
+      properties: { name: "Kochi Municipal Corporation", color: "#00bd56" },
       geometry: {
         type: "Polygon",
         coordinates: [
@@ -109,7 +109,7 @@ const municipalityZones = {
     },
     {
       type: "Feature",
-      properties: { name: "Kannur Corporation", color: "#10b981" },
+      properties: { name: "Kannur Corporation", color: "#207dff" },
       geometry: {
         type: "Polygon",
         coordinates: [
@@ -316,7 +316,7 @@ const SOSMap = () => {
                 Lat: {location.lat.toFixed(4)} N, Lng: {location.lng.toFixed(4)} E
               </p>
               {location.lat !== 0 && (
-                <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#10b981' }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#207dff' }}>
                   📍 {getMunicipalityFromLatLng(location.lat, location.lng) || 'Outside Service Area'}
                 </span>
               )}

@@ -504,7 +504,7 @@ const AdoptionPortal = () => {
                     <p style={{ color: 'var(--success)', fontWeight: 'bold', margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                       <CheckCircle size={20} /> Ownership Verified
                     </p>
-                    <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.6)', marginTop: '4px' }}>This pet is officially registered to your account.</p>
+                    <p style={{ fontSize: '12px', color: 'rgba(0,0,0,0.6)', marginTop: '4px' }}>This pet is officially registered to your account.</p>
                   </div>
                 ) : (
                   <>

@@ -188,12 +188,12 @@ const MedicalViewer = () => {
       </div>
 
       {/* Tabs */}
-      <div className="no-print" style={{ display: 'flex', gap: '2rem', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: '1.5rem' }}>
+      <div className="no-print" style={{ display: 'flex', gap: '2rem', borderBottom: '1px solid rgba(0,0,0,0.1)', marginBottom: '1.5rem' }}>
         <h2
           onClick={() => { setActiveTab('pet'); navigate('/medical/all?type=pet', { replace: true }); }}
           style={{
             cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem',
-            paddingBottom: '0.5rem', borderBottom: activeTab === 'pet' ? '2px solid #8b5cf6' : '2px solid transparent',
+            paddingBottom: '0.5rem', borderBottom: activeTab === 'pet' ? '2px solid #00bd56' : '2px solid transparent',
             opacity: activeTab === 'pet' ? 1 : 0.4, transition: 'all 0.3s ease'
           }}
         >
@@ -203,11 +203,11 @@ const MedicalViewer = () => {
           onClick={() => { setActiveTab('livestock'); navigate('/medical/all?type=livestock', { replace: true }); }}
           style={{
             cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem',
-            paddingBottom: '0.5rem', borderBottom: activeTab === 'livestock' ? '2px solid #10b981' : '2px solid transparent',
+            paddingBottom: '0.5rem', borderBottom: activeTab === 'livestock' ? '2px solid #207dff' : '2px solid transparent',
             opacity: activeTab === 'livestock' ? 1 : 0.4, transition: 'all 0.3s ease'
           }}
         >
-          <Shield size={20} style={{ color: activeTab === 'livestock' ? '#10b981' : 'inherit' }} /> Livestocks Record
+          <Shield size={20} style={{ color: activeTab === 'livestock' ? '#207dff' : 'inherit' }} /> Livestocks Record
         </h2>
       </div>
 
@@ -219,14 +219,14 @@ const MedicalViewer = () => {
             onClick={() => navigate(`/medical/${p.id}?type=${activeTab}`)}
             style={{
               padding: '0.5rem 1.5rem', borderRadius: '20px', cursor: 'pointer',
-              background: currentPet?.id === p.id ? (activeTab === 'livestock' ? '#10b981' : '#8b5cf6') : 'rgba(255,255,255,0.05)',
+              background: currentPet?.id === p.id ? (activeTab === 'livestock' ? '#207dff' : '#00bd56') : 'rgba(0,0,0,0.05)',
               color: 'white', whiteSpace: 'nowrap', fontWeight: currentPet?.id === p.id ? 'bold' : 'normal'
             }}>
             {p.name}
           </div>
         ))}
         {activeList.length === 0 && (
-          <div style={{ color: 'rgba(255,255,255,0.4)', fontStyle: 'italic', padding: '0.5rem 0' }}>
+          <div style={{ color: 'rgba(0,0,0,0.4)', fontStyle: 'italic', padding: '0.5rem 0' }}>
             No {activeTab}s registered.
           </div>
         )}
@@ -254,7 +254,7 @@ const MedicalViewer = () => {
               {/* Doctor Records */}
               <h2 className="section-title"><Activity size={20} className="icon-accent" /> Clinical Encounters (Veterinarian)</h2>
               {selectedPetData.medical_history.length === 0 ? (
-                <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center', color: 'rgba(255,255,255,0.3)', marginBottom: '2rem' }}>
+                <div className="glass-panel" style={{ padding: '2rem', textAlign: 'center', color: 'rgba(0,0,0,0.3)', marginBottom: '2rem' }}>
                   No clinical encounters recorded yet.
                 </div>
               ) : (
@@ -268,7 +268,7 @@ const MedicalViewer = () => {
                         borderLeft: activeConsultation?.id === log.id ? '4px solid #22d3ee' : '4px solid #4ade80',
                         position: 'relative',
                         cursor: 'pointer',
-                        background: activeConsultation?.id === log.id ? 'rgba(34, 211, 238, 0.05)' : 'rgba(255,255,255,0.02)'
+                        background: activeConsultation?.id === log.id ? 'rgba(34, 211, 238, 0.05)' : 'rgba(0,0,0,0.02)'
                       }}
                     >
                       <div className="log-header">
@@ -310,7 +310,7 @@ const MedicalViewer = () => {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {selectedPetData.self_reports.map(report => (
-                  <div key={report.id} className="glass-panel log-card" style={{ borderLeft: '4px solid #8b5cf6', position: 'relative' }}>
+                  <div key={report.id} className="glass-panel log-card" style={{ borderLeft: '4px solid #00bd56', position: 'relative' }}>
                     <div className="log-header">
                       <h3 style={{ color: '#fff' }}>{report.title}</h3>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -328,12 +328,12 @@ const MedicalViewer = () => {
                       </div>
                     </div>
                     <div className="log-body">
-                      <p style={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1.4 }}>{report.description}</p>
+                      <p style={{ color: 'rgba(0,0,0,0.6)', lineHeight: 1.4 }}>{report.description}</p>
                     </div>
                   </div>
                 ))}
                 {selectedPetData.self_reports.length === 0 && (
-                  <p style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.85rem' }}>No self-reported medical details.</p>
+                  <p style={{ color: 'rgba(0,0,0,0.2)', fontSize: '0.85rem' }}>No self-reported medical details.</p>
                 )}
               </div>
 
@@ -383,20 +383,20 @@ const MedicalViewer = () => {
       {showModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(8px)' }}>
           <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} className="glass-panel" style={{ padding: '2.5rem', width: '450px', maxWidth: '90%', position: 'relative' }}>
-            <button onClick={() => setShowModal(false)} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer' }}><X size={24} /></button>
+            <button onClick={() => setShowModal(false)} style={{ position: 'absolute', top: 20, right: 20, background: 'none', border: 'none', color: 'rgba(0,0,0,0.4)', cursor: 'pointer' }}><X size={24} /></button>
             <h3 style={{ marginBottom: '1.5rem', color: '#fff' }}>Add Self-Reported Detail</h3>
             <form onSubmit={handleAddSelfReport} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)' }}>Title (e.g. Vaccination, Deworming)</label>
-                <input required type="text" className="form-control" value={reportForm.title} onChange={e => setReportForm({ ...reportForm, title: e.target.value })} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '0.75rem', borderRadius: '8px' }} />
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', color: 'rgba(0,0,0,0.5)' }}>Title (e.g. Vaccination, Deworming)</label>
+                <input required type="text" className="form-control" value={reportForm.title} onChange={e => setReportForm({ ...reportForm, title: e.target.value })} style={{ width: '100%', background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff', padding: '0.75rem', borderRadius: '8px' }} />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)' }}>Event Date</label>
-                <input required type="date" className="form-control" value={reportForm.date} onChange={e => setReportForm({ ...reportForm, date: e.target.value })} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '0.75rem', borderRadius: '8px', colorScheme: 'dark' }} />
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', color: 'rgba(0,0,0,0.5)' }}>Event Date</label>
+                <input required type="date" className="form-control" value={reportForm.date} onChange={e => setReportForm({ ...reportForm, date: e.target.value })} style={{ width: '100%', background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff', padding: '0.75rem', borderRadius: '8px', colorScheme: 'dark' }} />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)' }}>Description / Notes</label>
-                <textarea rows="3" className="form-control" value={reportForm.description} onChange={e => setReportForm({ ...reportForm, description: e.target.value })} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '0.75rem', borderRadius: '8px', resize: 'none' }} />
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.85rem', color: 'rgba(0,0,0,0.5)' }}>Description / Notes</label>
+                <textarea rows="3" className="form-control" value={reportForm.description} onChange={e => setReportForm({ ...reportForm, description: e.target.value })} style={{ width: '100%', background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff', padding: '0.75rem', borderRadius: '8px', resize: 'none' }} />
               </div>
               <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem', padding: '0.8rem' }}>Save Report</button>
             </form>

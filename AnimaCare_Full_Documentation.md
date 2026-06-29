@@ -853,13 +853,12 @@ FUNCTION Calculate_Compatibility(Lifestyle, Animal):
 The database layers are implemented using the **Django ORM**, abstracting raw SQL queries. Relational constraints (Primary Keys, Foreign Keys, cascades, uniques, and nullability properties) are managed systematically through migrations.
 
 ### 7.2 DATABASE SCHEMA (TABLE DESIGN)
-The following tables are implemented in the database:
 
-# Database Schema Table Details
+### Table: AnimalInventory
+**Description**: Shelter-managed inventories for rescued/adoptable animals (shelter/analytics apps). Details species, breed, kennel zones, triage status, and adoption availability.
 
-## Table: AnimalInventory
-* **Primary Key**: `id`
-* **Foreign Key**: `None`
+*   **Primary Key**: `id`
+*   **Foreign Key**: `None`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -874,9 +873,13 @@ The following tables are implemented in the database:
 | 9 | good_with_other_pets | Boolean |  | Not Null | Stores good with other pets |
 | 10 | image_url | Varchar | 200 |  | Stores image url |
 
-## Table: Pet
-* **Primary Key**: `id`
-* **Foreign Key**: `owner`
+---
+
+### Table: Pet
+**Description**: Citizens' pet passports (in citizens/analytics apps). Stores pet names, breeds, dob, and owner references, linking to clinical logs, diagnostic records, and weight analytics.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `owner`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -887,9 +890,13 @@ The following tables are implemented in the database:
 | 5 | age_months | Integer | 11 | Not Null | Stores age months |
 | 6 | current_weight_kg | Float |  | Not Null | Stores current weight kg |
 
-## Table: MedicalRecord
-* **Primary Key**: `id`
-* **Foreign Key**: `pet`
+---
+
+### Table: MedicalRecord
+**Description**: Holds weight history entries for predicting health trajectories.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `pet`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -899,9 +906,13 @@ The following tables are implemented in the database:
 | 4 | weight_kg | Float |  | Not Null | Stores weight kg |
 | 5 | notes | Text |  |  | Stores notes |
 
-## Table: LifestyleAssessment
-* **Primary Key**: `id`
-* **Foreign Key**: `user`
+---
+
+### Table: LifestyleAssessment
+**Description**: Contains citizens' answers to housing, activity, child safety, and pet socialization questions.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `user`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -913,9 +924,13 @@ The following tables are implemented in the database:
 | 6 | has_other_pets | Boolean |  | Not Null | Stores has other pets |
 | 7 | created_at | Datetime |  | Not Null | Stores created at |
 
-## Table: AICompatibilityScore
-* **Primary Key**: `id`
-* **Foreign Key**: `user, animal`
+---
+
+### Table: AICompatibilityScore
+**Description**: Maps the calculated compatibility scores (0–100%) and reasons for adopters and target shelter animals.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `user, animal`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -926,9 +941,13 @@ The following tables are implemented in the database:
 | 5 | match_reasons | JSON |  | Not Null | Stores match reasons |
 | 6 | calculated_at | Datetime |  | Not Null | Stores calculated at |
 
-## Table: HealthRiskFlag
-* **Primary Key**: `id`
-* **Foreign Key**: `pet`
+---
+
+### Table: HealthRiskFlag
+**Description**: Contains system-generated flags identifying pets at risk of obesity or malnutrition.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `pet`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -940,9 +959,13 @@ The following tables are implemented in the database:
 | 6 | is_active | Boolean |  | Not Null | Stores is active |
 | 7 | flagged_at | Datetime |  | Not Null | Stores flagged at |
 
-## Table: Pet
-* **Primary Key**: `id`
-* **Foreign Key**: `owner`
+---
+
+### Table: Pet
+**Description**: Citizens' pet passports (in citizens/analytics apps). Stores pet names, breeds, dob, and owner references, linking to clinical logs, diagnostic records, and weight analytics.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `owner`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -958,9 +981,13 @@ The following tables are implemented in the database:
 | 10 | ownership_verified | Boolean |  | Not Null | Stores ownership verified |
 | 11 | ownership_verified_at | Datetime |  |  | Stores ownership verified at |
 
-## Table: FarmLocation
-* **Primary Key**: `id`
-* **Foreign Key**: `owner`
+---
+
+### Table: FarmLocation
+**Description**: Stores coordinate and physical address metadata for commercial livestock operations and agricultural facilities.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `owner`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -968,9 +995,13 @@ The following tables are implemented in the database:
 | 2 | owner | Integer | 11 | Foreign Key, Not Null | Stores reference ID to the User |
 | 3 | name | Varchar | 255 | Not Null | Stores name |
 
-## Table: Livestock
-* **Primary Key**: `id`
-* **Foreign Key**: `owner`
+---
+
+### Table: Livestock
+**Description**: Tracks agricultural inventory records, detailing animal species, health logs, and municipal corporation registration data.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `owner`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -987,9 +1018,13 @@ The following tables are implemented in the database:
 | 11 | ownership_verified | Boolean |  | Not Null | Stores ownership verified |
 | 12 | ownership_verified_at | Datetime |  |  | Stores ownership verified at |
 
-## Table: SOSAlert
-* **Primary Key**: `id`
-* **Foreign Key**: `reporter, assigned_shelter`
+---
+
+### Table: SOSAlert
+**Description**: Manages street animal rescue tickets. Stores GPS coordinates, reporter references, text details, verification photos, and rescue status (Pending, Accepted, Resolved).
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `reporter, assigned_shelter`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1003,9 +1038,13 @@ The following tables are implemented in the database:
 | 8 | assigned_shelter | Integer | 11 | Foreign Key | Stores reference ID to the shelter |
 | 9 | is_resolved | Boolean |  | Not Null | Stores is resolved |
 
-## Table: ConsultationLog
-* **Primary Key**: `id`
-* **Foreign Key**: `pet, livestock, attending_vet`
+---
+
+### Table: ConsultationLog
+**Description**: Records clinical checkups by veterinarians. Stores diagnostic notes, vitals in JSON, and flags zoonotic diseases (Rabies, Parvovirus) to trigger public health updates.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `pet, livestock, attending_vet`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1019,9 +1058,13 @@ The following tables are implemented in the database:
 | 8 | zoonotic_disease_flag | Varchar | 100 |  | Stores zoonotic disease flag |
 | 9 | health_status | Varchar | 100 |  | Stores health status |
 
-## Table: VaccinationLog
-* **Primary Key**: `id`
-* **Foreign Key**: `consultation, original_record`
+---
+
+### Table: VaccinationLog
+**Description**: Stores vaccination logs. Features freeze flags and a record_hash field containing a SHA-256 cryptographic signature to enforce record immutability.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `consultation, original_record`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1037,9 +1080,13 @@ The following tables are implemented in the database:
 | 10 | is_amended | Boolean |  | Not Null | Stores is amended |
 | 11 | original_record | Integer | 11 | Foreign Key | Stores reference ID to the self |
 
-## Table: DigitalPrescription
-* **Primary Key**: `id`
-* **Foreign Key**: `consultation`
+---
+
+### Table: DigitalPrescription
+**Description**: Stores medical prescriptions containing medication lists in JSON. Cryptographically locked using SHA-256 signatures to prevent tampering.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `consultation`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1050,9 +1097,13 @@ The following tables are implemented in the database:
 | 5 | is_frozen | Boolean |  | Not Null | Stores is frozen |
 | 6 | record_hash | Varchar | 64 |  | Stores record hash |
 
-## Table: DiagnosticMedia
-* **Primary Key**: `id`
-* **Foreign Key**: `consultation`
+---
+
+### Table: DiagnosticMedia
+**Description**: Holds S3 links or base64 data for diagnostic documents, including X-rays and ultrasound records.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `consultation`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1063,9 +1114,13 @@ The following tables are implemented in the database:
 | 5 | diagnostic_tags | JSON |  |  | Stores diagnostic tags |
 | 6 | uploaded_at | Datetime |  | Not Null | Stores uploaded at |
 
-## Table: AppointmentSlot
-* **Primary Key**: `id`
-* **Foreign Key**: `vet`
+---
+
+### Table: AppointmentSlot
+**Description**: Enables vets to designate hourly schedule timeslots on active calendar days.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `vet`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1078,9 +1133,13 @@ The following tables are implemented in the database:
 | 7 | booked_count | Integer | 11 | Not Null | Stores booked count |
 | 8 | is_active | Boolean |  | Not Null | Stores is active |
 
-## Table: VetScheduleDay
-* **Primary Key**: `id`
-* **Foreign Key**: `vet`
+---
+
+### Table: VetScheduleDay
+**Description**: Links veterinarian profiles to active schedule calendars.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `vet`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1089,9 +1148,13 @@ The following tables are implemented in the database:
 | 3 | date | Date |  | Not Null | Stores date |
 | 4 | status | Varchar | 10 | Not Null | Stores status |
 
-## Table: Appointment
-* **Primary Key**: `id`
-* **Foreign Key**: `pet, livestock, vet, slot`
+---
+
+### Table: Appointment
+**Description**: Schedules appointments between citizens, pets, and veterinarians.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `pet, livestock, vet, slot`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1105,9 +1168,13 @@ The following tables are implemented in the database:
 | 8 | status | Varchar | 20 | Not Null | Stores status |
 | 9 | created_at | Datetime |  | Not Null | Stores created at |
 
-## Table: SelfReportedRecord
-* **Primary Key**: `id`
-* **Foreign Key**: `pet, livestock`
+---
+
+### Table: SelfReportedRecord
+**Description**: Logs of weight changes, dietary updates, or minor observations uploaded by owners.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `pet, livestock`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1119,9 +1186,13 @@ The following tables are implemented in the database:
 | 6 | description | Text |  |  | Stores description |
 | 7 | created_at | Datetime |  | Not Null | Stores created at |
 
-## Table: VaccinationSchedule
-* **Primary Key**: `id`
-* **Foreign Key**: `pet, livestock, owner`
+---
+
+### Table: VaccinationSchedule
+**Description**: Aggregates vaccination schedule structures.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `pet, livestock, owner`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1136,9 +1207,13 @@ The following tables are implemented in the database:
 | 9 | track | Varchar | 20 | Not Null | Stores track |
 | 10 | created_at | Datetime |  | Not Null | Stores created at |
 
-## Table: VaccinationScheduleItem
-* **Primary Key**: `id`
-* **Foreign Key**: `schedule`
+---
+
+### Table: VaccinationScheduleItem
+**Description**: Details individual vaccination rules.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `schedule`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1151,9 +1226,13 @@ The following tables are implemented in the database:
 | 7 | is_completed | Boolean |  | Not Null | Stores is completed |
 | 8 | notification_sent | Boolean |  | Not Null | Stores notification sent |
 
-## Table: AuditTrail
-* **Primary Key**: `id`
-* **Foreign Key**: `admin_user`
+---
+
+### Table: AuditTrail
+**Description**: Immutable audit database logging administrative moderation operations, user approvals, and IP addresses.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `admin_user`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1164,9 +1243,13 @@ The following tables are implemented in the database:
 | 5 | timestamp | Datetime |  | Not Null | Stores timestamp |
 | 6 | ip_address | Varchar | 39 |  | Stores ip address |
 
-## Table: Shelter
-* **Primary Key**: `id`
-* **Foreign Key**: `admin`
+---
+
+### Table: Shelter
+**Description**: Detailed profiles for animal shelters, including addresses, municipal license numbers, tax IDs, and verification states.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `admin`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1178,9 +1261,13 @@ The following tables are implemented in the database:
 | 6 | admin | Integer | 11 | Foreign Key, Not Null | Stores reference ID to the User |
 | 7 | is_verified | Boolean |  | Not Null | Stores is verified |
 
-## Table: AnimalInventory
-* **Primary Key**: `id`
-* **Foreign Key**: `shelter`
+---
+
+### Table: AnimalInventory
+**Description**: Shelter-managed inventories for rescued/adoptable animals (shelter/analytics apps). Details species, breed, kennel zones, triage status, and adoption availability.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `shelter`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1202,9 +1289,13 @@ The following tables are implemented in the database:
 | 16 | price | Decimal | 10,2 | Not Null | Stores price |
 | 17 | media_url | Text |  |  | Stores media url |
 
-## Table: AdoptionApplication
-* **Primary Key**: `id`
-* **Foreign Key**: `applicant, animal`
+---
+
+### Table: AdoptionApplication
+**Description**: Manages adoption pipelines. Tracks applicants, target animals, Kanban progress stages, and review logs.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `applicant, animal`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1216,9 +1307,13 @@ The following tables are implemented in the database:
 | 6 | feedback | Text |  |  | Stores feedback |
 | 7 | timestamp | Datetime |  | Not Null | Stores timestamp |
 
-## Table: User
-* **Primary Key**: `id`
-* **Foreign Key**: `None`
+---
+
+### Table: User
+**Description**: Represents the core user record in the identity database. Extends Django's AbstractUser to implement role-based access controls (RBAC) via the role field, and manages user status (pending, active, rejected) for administrative authorization pipelines.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `None`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1234,9 +1329,13 @@ The following tables are implemented in the database:
 | 10 | created_at | Datetime |  | Not Null | Stores created at |
 | 11 | updated_at | Datetime |  | Not Null | Stores updated at |
 
-## Table: VeterinarianProfile
-* **Primary Key**: `id`
-* **Foreign Key**: `None`
+---
+
+### Table: VeterinarianProfile
+**Description**: Contains professional credentials for veterinarians. Stores medical license numbers, clinic/hospital names, and references to verification document uploads reviewed by Super Administrators.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `None`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1249,9 +1348,13 @@ The following tables are implemented in the database:
 | 7 | years_of_experience | Integer | 11 | Not Null | Stores years of experience |
 | 8 | license_document_url | Text |  |  | Stores license document url |
 
-## Table: ShelterAdminProfile
-* **Primary Key**: `id`
-* **Foreign Key**: `None`
+---
+
+### Table: ShelterAdminProfile
+**Description**: Relates shelter administrators to their specific verified shelter profiles, managing verification details like municipal IDs and tax certificates.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `None`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1265,9 +1368,13 @@ The following tables are implemented in the database:
 | 8 | specific_animal | Varchar | 100 |  | Stores specific animal |
 | 9 | registration_document_url | Text |  |  | Stores registration document url |
 
-## Table: CivicAuthorityProfile
-* **Primary Key**: `id`
-* **Foreign Key**: `None`
+---
+
+### Table: CivicAuthorityProfile
+**Description**: Stores credential profiles for municipal public health officers, including official designations, department names, and employee identification cards.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `None`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1279,9 +1386,13 @@ The following tables are implemented in the database:
 | 6 | official_contact | Varchar | 20 | Not Null | Stores official contact |
 | 7 | id_document_url | Text |  |  | Stores id document url |
 
-## Table: Notification
-* **Primary Key**: `id`
-* **Foreign Key**: `recipient`
+---
+
+### Table: Notification
+**Description**: Implements the centralized in-app notification messaging framework, tracking recipient links, read statuses, notifications text, and target redirect paths.
+
+*   **Primary Key**: `id`
+*   **Foreign Key**: `recipient`
 
 | S.NO. | COLUMN | DATATYPE | SIZE | CONSTRAINTS | DESCRIPTION |
 | --- | --- | --- | --- | --- | --- |
@@ -1291,8 +1402,6 @@ The following tables are implemented in the database:
 | 4 | message | Text |  | Not Null | Stores message |
 | 5 | is_read | Boolean |  | Not Null | Stores is read |
 | 6 | created_at | Datetime |  | Not Null | Stores created at |
-
-
 
 ---
 

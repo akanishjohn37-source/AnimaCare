@@ -24,7 +24,7 @@ const PendingApproval = () => {
       <div style={{
         maxWidth: '520px',
         width: '100%',
-        background: 'rgba(255,255,255,0.03)',
+        background: 'rgba(0,0,0,0.03)',
         border: '1px solid rgba(245,158,11,0.3)',
         borderRadius: '20px',
         padding: '3rem 2.5rem',
@@ -47,7 +47,7 @@ const PendingApproval = () => {
         <h2 style={{ color: '#fff', fontSize: '1.6rem', marginBottom: '0.5rem' }}>
           Awaiting Approval
         </h2>
-        <p style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '0.5rem', fontSize: '0.95rem' }}>
+        <p style={{ color: 'rgba(0,0,0,0.5)', marginBottom: '0.5rem', fontSize: '0.95rem' }}>
           {user?.first_name
             ? `Hi ${user.first_name},`
             : 'Your account is under review.'}
@@ -68,8 +68,8 @@ const PendingApproval = () => {
           </div>
         )}
 
-        <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
-          Your <strong style={{ color: 'rgba(255,255,255,0.7)' }}>{user?.role?.replace('_', ' ') || 'account'}</strong> registration
+        <p style={{ color: 'rgba(0,0,0,0.45)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
+          Your <strong style={{ color: 'rgba(0,0,0,0.7)' }}>{user?.role?.replace('_', ' ') || 'account'}</strong> registration
           has been submitted and is pending review by our administrators.
           You'll receive access once approved.
         </p>
@@ -84,22 +84,22 @@ const PendingApproval = () => {
             <div key={i} style={{
               display: 'flex', alignItems: 'center', gap: '0.75rem',
               padding: '0.65rem 0.9rem',
-              background: 'rgba(255,255,255,0.03)',
+              background: 'rgba(0,0,0,0.03)',
               borderRadius: '10px',
-              border: '1px solid rgba(255,255,255,0.06)',
+              border: '1px solid rgba(0,0,0,0.06)',
             }}>
               <div style={{
                 width: '24px', height: '24px', borderRadius: '50%', flexShrink: 0,
-                background: s.done ? '#4ade80' : 'rgba(255,255,255,0.08)',
-                border: `2px solid ${s.done ? '#4ade80' : 'rgba(255,255,255,0.15)'}`,
+                background: s.done ? '#4ade80' : 'rgba(0,0,0,0.08)',
+                border: `2px solid ${s.done ? '#4ade80' : 'rgba(0,0,0,0.15)'}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
                 {s.done
                   ? <CheckCircle size={13} color="#fff" />
-                  : <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', fontWeight: 700 }}>{i + 1}</span>
+                  : <span style={{ fontSize: '0.7rem', color: 'rgba(0,0,0,0.4)', fontWeight: 700 }}>{i + 1}</span>
                 }
               </div>
-              <span style={{ fontSize: '0.85rem', color: s.done ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.35)' }}>
+              <span style={{ fontSize: '0.85rem', color: s.done ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.35)' }}>
                 {s.text}
               </span>
             </div>

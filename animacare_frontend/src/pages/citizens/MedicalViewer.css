@@ -41,7 +41,7 @@
   width: 90px;
   height: 90px;
   border-radius: 50%;
-  border: 3px solid var(--md-primary);
+  border: 3px solid var(--accent-primary);
   object-fit: cover;
 }
 
@@ -76,6 +76,8 @@
   gap: 0.75rem;
   margin-bottom: 1.5rem;
   font-size: 1.25rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.8);
 }
 
 .icon-success {
@@ -92,26 +94,28 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
-  border-bottom: 1px solid var(--md-outline-variant);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 0.75rem;
 }
 
 .log-header h3 {
   font-size: 1.1rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.8);
 }
 
 .log-date {
-  color: var(--md-on-surface-variant);
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
 .log-body p {
   margin-bottom: 0.5rem;
-  color: var(--md-on-surface-variant);
+  color: var(--text-secondary);
 }
 
 .log-body strong {
-  color: var(--md-on-surface);
+  color: var(--text-primary);
 }
 
 .media-card {
@@ -133,7 +137,7 @@
 .media-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -152,11 +156,13 @@
 .media-info h4 {
   font-size: 1rem;
   margin-bottom: 0.25rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.8);
 }
 
 .media-info p {
   font-size: 0.85rem;
-  color: var(--md-on-surface-variant);
+  color: var(--text-secondary);
 }
 
 .readonly-notice {
@@ -167,13 +173,13 @@
   text-align: center;
   gap: 1rem;
   background: var(--success-bg);
-  border-color: rgba(16, 185, 129, 0.2);
+  border-color: rgba(0, 189, 86, 0.2);
 }
 
 
 .readonly-notice p {
   font-size: 0.9rem;
-  color: var(--md-on-surface-variant);
+  color: var(--text-secondary);
 }
 
 @media print {
@@ -229,7 +235,7 @@
   .brand-icon {
     font-size: 18pt;
     font-weight: bold;
-    color: #ef4444 !important;
+    color: #00bd56 !important;
     text-transform: uppercase;
     letter-spacing: 1px;
     -webkit-print-color-adjust: exact;
@@ -281,7 +287,7 @@
 
   .auth-badge {
     display: inline-block !important;
-    border: 1px solid #10b981 !important;
+    border: 1px solid #00bd56 !important;
     color: #065f46 !important;
     background: #f0fdf4 !important;
     padding: 1px 6px !important;
@@ -403,7 +409,7 @@
   }
 
   .confidentiality {
-    color: #ef4444 !important;
+    color: #e74c3c !important;
     font-weight: bold !important;
     text-transform: uppercase !important;
     margin-bottom: 3px !important;

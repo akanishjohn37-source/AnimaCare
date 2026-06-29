@@ -147,7 +147,7 @@ const Dashboard = () => {
         <div>
           <h1 className="page-title gradient-text">Welcome back, {user?.first_name || 'Citizen'}</h1>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', margin: '0.2rem 0 0.5rem 0' }}>
-            <span style={{ fontSize: '0.78rem', background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.3)', color: '#a78bfa', padding: '0.2rem 0.65rem', borderRadius: 20, fontWeight: 700 }}>
+            <span style={{ fontSize: '0.78rem', background: 'rgba(32, 125, 255, 0.08)', border: '1px solid rgba(32, 125, 255, 0.2)', color: '#207dff', padding: '0.2rem 0.65rem', borderRadius: 20, fontWeight: 700 }}>
               📍 Local Body: {user?.zone || 'Kollam Corporation'}
             </span>
           </div>
@@ -164,13 +164,13 @@ const Dashboard = () => {
           {/* If No Animals */}
           {!hasAnimals && !loading && (
             <motion.div variants={itemVariants} className="glass-panel dashboard-card" style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-              <Activity size={48} color="rgba(255,255,255,0.2)" style={{ margin: '0 auto 1rem' }} />
+              <Activity size={48} color="rgba(0,0,0,0.15)" style={{ margin: '0 auto 1rem' }} />
               <h2 style={{ marginBottom: '1rem' }}>You haven't registered any animals yet.</h2>
-              <p style={{ color: 'rgba(255,255,255,0.6)', marginBottom: '2rem', maxWidth: '400px', margin: '0 auto 2rem' }}>
+              <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', maxWidth: '400px', margin: '0 auto 2rem' }}>
                 As a citizen without registered animals, you can still play a vital role in animal welfare and public health.
               </p>
               <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-                <button onClick={() => navigate('/sos')} className="btn btn-primary" style={{ background: 'var(--danger)' }}>
+                <button onClick={() => navigate('/sos')} className="btn btn-primary" style={{ background: 'var(--danger)', borderColor: 'var(--danger)' }}>
                   <AlertTriangle size={18} /> Report Disease Alert
                 </button>
                 <button onClick={() => navigate('/sos')} className="btn btn-secondary">
@@ -189,7 +189,7 @@ const Dashboard = () => {
                     style={{
                       display: 'flex', alignItems: 'center', gap: '0.5rem',
                       opacity: activeTab === 'pets' ? 1 : 0.4,
-                      borderBottom: activeTab === 'pets' ? '2px solid #8b5cf6' : '2px solid transparent',
+                      borderBottom: activeTab === 'pets' ? '2px solid #00bd56' : '2px solid transparent',
                       paddingBottom: '1rem',
                       transition: 'all 0.3s ease'
                     }}
@@ -201,12 +201,12 @@ const Dashboard = () => {
                     style={{
                       display: 'flex', alignItems: 'center', gap: '0.5rem',
                       opacity: activeTab === 'livestocks' ? 1 : 0.4,
-                      borderBottom: activeTab === 'livestocks' ? '2px solid #10b981' : '2px solid transparent',
+                      borderBottom: activeTab === 'livestocks' ? '2px solid #207dff' : '2px solid transparent',
                       paddingBottom: '1rem',
                       transition: 'all 0.3s ease'
                     }}
                   >
-                    <Shield size={20} style={{ color: activeTab === 'livestocks' ? '#10b981' : 'inherit' }} /> Active Livestock Herds
+                    <Shield size={20} style={{ color: activeTab === 'livestocks' ? '#207dff' : 'inherit' }} /> Active Livestock Herds
                   </h2>
                 </div>
               </div>
@@ -221,32 +221,32 @@ const Dashboard = () => {
                         {pet.media_url ? (
                           <img src={pet.media_url} alt={pet.name} className="pet-avatar" />
                         ) : (
-                          <div className="pet-avatar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', fontSize: '0.65rem', textAlign: 'center', color: 'rgba(255,255,255,0.4)' }}>No Image</div>
+                          <div className="pet-avatar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.05)', fontSize: '0.65rem', textAlign: 'center', color: 'rgba(0,0,0,0.4)' }}>No Image</div>
                         )}
                         <div className="pet-info">
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <h3>{pet.name}</h3>
-                            {isAdopted && <span style={{ fontSize: '10px', background: 'var(--success-bg)', color: 'var(--success)', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }}>ADOPTED</span>}
+                            {isAdopted && <span style={{ fontSize: '10px', background: 'rgba(0,189,86,0.1)', color: '#00bd56', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }}>ADOPTED</span>}
                           </div>
                           <p>{pet.breed || pet.species || 'Unknown Breed'}</p>
                         </div>
                         <div className="pet-actions">
                           <Link to={`/pet/edit/${pet.id}?type=pet`} className="action-btn" title="Edit Pet"><Edit2 size={18} /></Link>
                           <Link to={`/medical/${pet.id}`} className="action-btn" title="View Medical Records"><FileText size={18} /></Link>
-                          <button onClick={() => handleDeletePet(pet.id)} className="action-btn" style={{ color: '#ef4444' }} title="Delete Pet"><Trash2 size={18} /></button>
+                          <button onClick={() => handleDeletePet(pet.id)} className="action-btn" style={{ color: '#e74c3c' }} title="Delete Pet"><Trash2 size={18} /></button>
                         </div>
                       </div>
                     );
-                  }) : <p style={{ color: 'rgba(255,255,255,0.4)', padding: '2rem', textAlign: 'center' }}>No active pet profiles found.</p>
+                  }) : <p style={{ color: 'var(--text-tertiary)', padding: '2rem', textAlign: 'center' }}>No active pet profiles found.</p>
                 )}
 
                 {activeTab === 'livestocks' && (
                   livestocks.length > 0 ? livestocks.map(ls => (
-                    <div key={ls.id} className="pet-item" style={{ borderLeft: '4px solid #10b981' }}>
+                    <div key={ls.id} className="pet-item" style={{ borderLeft: '4px solid #207dff' }}>
                       {ls.media_url ? (
                         <img src={ls.media_url} alt={ls.name} className="pet-avatar" />
                       ) : (
-                        <div className="pet-avatar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981' }}>
+                        <div className="pet-avatar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(32, 125, 255, 0.1)', color: '#207dff' }}>
                           <Activity size={24} />
                         </div>
                       )}
@@ -262,10 +262,10 @@ const Dashboard = () => {
                       <div className="pet-actions">
                         <Link to={`/pet/edit/${ls.id}?type=livestock`} className="action-btn" title="Edit Livestock"><Edit2 size={18} /></Link>
                         <Link to={`/medical/${ls.id}?type=livestock`} className="action-btn" title="View Medical Records"><FileText size={18} /></Link>
-                        <button onClick={() => handleDeleteLivestock(ls.id)} className="action-btn" style={{ color: '#ef4444' }} title="Delete Livestock"><Trash2 size={18} /></button>
+                        <button onClick={() => handleDeleteLivestock(ls.id)} className="action-btn" style={{ color: '#e74c3c' }} title="Delete Livestock"><Trash2 size={18} /></button>
                       </div>
                     </div>
-                  )) : <p style={{ color: 'rgba(255,255,255,0.4)', padding: '2rem', textAlign: 'center' }}>No active livestock herds found.</p>
+                  )) : <p style={{ color: 'var(--text-tertiary)', padding: '2rem', textAlign: 'center' }}>No active livestock herds found.</p>
                 )}
               </div>
             </motion.div>
@@ -284,45 +284,45 @@ const Dashboard = () => {
             <div className="adoption-status-list" style={{ padding: '1rem', minHeight: '100px' }}>
               {applications.length > 0 ? (
                 applications.map(app => (
-                  <div key={app.id} className="status-item" style={{ marginBottom: '1rem', paddingBottom: '0.8rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div key={app.id} className="status-item" style={{ marginBottom: '1rem', paddingBottom: '0.8rem', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontWeight: 'bold' }}>{app.animal_detail?.name || 'Animal'}</span>
                       <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                        <span className={`badge ${app.status === 'Approved' ? 'badge-success' : app.status === 'Rejected' ? 'badge-danger' : app.status === 'Cancelled' ? 'badge-secondary' : app.status === 'Interview Scheduled' ? 'badge-primary' : 'badge-primary'}`} style={{ fontSize: '0.7rem', background: app.status === 'Interview Scheduled' ? (app.applicant_confirmed ? '#10b981' : '#f59e0b') : undefined, color: app.status === 'Interview Scheduled' ? 'white' : undefined }}>
+                        <span className={`badge ${app.status === 'Approved' ? 'badge-success' : app.status === 'Rejected' ? 'badge-danger' : app.status === 'Cancelled' ? 'badge-secondary' : app.status === 'Interview Scheduled' ? 'badge-primary' : 'badge-primary'}`} style={{ fontSize: '0.7rem', background: app.status === 'Interview Scheduled' ? (app.applicant_confirmed ? '#00bd56' : '#f59e0b') : undefined, color: app.status === 'Interview Scheduled' ? 'white' : undefined }}>
                           {app.status === 'Interview Scheduled' ? (app.applicant_confirmed ? 'Interview Confirmed' : 'Interview Scheduled') : app.status}
                         </span>
                         {(app.status === 'Pending' || app.status === 'Under Review') && (
-                          <button onClick={() => handleCancelAdoption(app.id)} className="action-btn" style={{ color: 'rgba(255,255,255,0.3)', padding: '2px' }} title="Cancel Application"><X size={14} /></button>
+                          <button onClick={() => handleCancelAdoption(app.id)} className="action-btn" style={{ color: 'rgba(0,0,0,0.3)', padding: '2px' }} title="Cancel Application"><X size={14} /></button>
                         )}
                       </div>
                     </div>
-                    <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', margin: '4px 0 0' }}>Applied on: {new Date(app.timestamp).toLocaleDateString()}</p>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', margin: '4px 0 0' }}>Applied on: {new Date(app.timestamp).toLocaleDateString()}</p>
                     {app.status === 'Interview Scheduled' && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.75rem', padding: '0.5rem', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.75rem', padding: '0.5rem', background: 'rgba(0,0,0,0.03)', borderRadius: '4px', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
                         <p style={{ fontSize: '0.72rem', color: '#f59e0b', margin: 0, fontWeight: 'bold' }}>Interview Scheduled: {app.feedback || 'At Shelter Facility'}</p>
                         {app.applicant_confirmed ? (
-                          <p style={{ fontSize: '0.72rem', color: '#10b981', margin: 0, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }}></span>
+                          <p style={{ fontSize: '0.72rem', color: '#00bd56', margin: 0, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: '#00bd56' }}></span>
                             Interview Confirmed! The shelter admin has been notified.
                           </p>
                         ) : (
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <button onClick={() => handleReplyInterview(app.id, 'accept')} className="btn btn-primary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', background: '#10b981', borderColor: '#10b981', borderRadius: '6px' }}>Accept Interview</button>
-                            <button onClick={() => handleReplyInterview(app.id, 'reject')} className="btn btn-secondary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', borderColor: '#ef4444', color: '#ef4444', borderRadius: '6px' }}>Reject Interview</button>
+                            <button onClick={() => handleReplyInterview(app.id, 'accept')} className="btn btn-primary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', background: '#00bd56', borderColor: '#00bd56', borderRadius: '4px' }}>Accept</button>
+                            <button onClick={() => handleReplyInterview(app.id, 'reject')} className="btn btn-secondary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', borderColor: '#e74c3c', color: '#e74c3c', borderRadius: '4px' }}>Reject</button>
                           </div>
                         )}
                       </div>
                     )}
                     {app.status === 'Approved' && (
                       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
-                        <button onClick={() => handleAcceptAdoption(app.id)} className="btn btn-primary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', background: '#10b981', borderColor: '#10b981', borderRadius: '6px' }}>Confirm</button>
-                        <button onClick={() => handleRejectAdoption(app.id)} className="btn btn-secondary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', borderColor: '#ef4444', color: '#ef4444', borderRadius: '6px' }}>Decline</button>
+                        <button onClick={() => handleAcceptAdoption(app.id)} className="btn btn-primary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', background: '#00bd56', borderColor: '#00bd56', borderRadius: '4px' }}>Confirm</button>
+                        <button onClick={() => handleRejectAdoption(app.id)} className="btn btn-secondary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', borderColor: '#e74c3c', color: '#e74c3c', borderRadius: '4px' }}>Decline</button>
                       </div>
                     )}
                   </div>
                 ))
               ) : (
-                <div style={{ padding: '1rem', textAlign: 'center' }}><p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>No pending adoption applications.</p></div>
+                <div style={{ padding: '1rem', textAlign: 'center' }}><p style={{ color: 'var(--text-tertiary)', fontSize: '0.85rem' }}>No pending adoption applications.</p></div>
               )}
             </div>
           </motion.div>
@@ -333,7 +333,7 @@ const Dashboard = () => {
               <h2><AlertTriangle size={20} className="icon-danger" /> Recent Alerts</h2>
             </div>
             <div style={{ padding: '2rem 1rem', textAlign: 'center' }}>
-              <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>No active local alerts.</p>
+              <p style={{ color: 'var(--text-tertiary)', fontSize: '0.85rem' }}>No active local alerts.</p>
             </div>
           </motion.div>
         </div>

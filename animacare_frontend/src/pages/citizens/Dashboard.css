@@ -19,7 +19,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 1rem;
   flex-wrap: wrap;
   gap: 1rem;
@@ -30,14 +30,16 @@
   align-items: center;
   gap: 0.75rem;
   font-size: 1.25rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.8);
 }
 
 .icon-accent {
-  color: var(--md-primary);
+  color: var(--accent-primary);
 }
 
 .icon-danger {
-  color: var(--md-error);
+  color: var(--danger);
 }
 
 .pet-list {
@@ -51,11 +53,11 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background: var(--md-surface-container);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--md-outline-variant);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.2);
+  background: #f8f9fd;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  box-shadow: 0px 8px 21px -10px rgba(0,0,0,0.05);
   flex-wrap: wrap;
 }
 
@@ -71,10 +73,10 @@
 }
 
 .pet-item:hover {
-  background: var(--md-surface-container-high);
-  border-color: var(--md-primary);
+  background: #ffffff;
+  border-color: var(--accent-primary);
   transform: translateX(6px);
-  box-shadow: 0 8px 24px 0 rgba(139, 92, 246, 0.15);
+  box-shadow: 0px 24px 48px -13px rgba(0,0,0,0.08);
 }
 
 .pet-avatar {
@@ -82,7 +84,7 @@
   height: 64px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--md-primary);
+  border: 2px solid var(--accent-primary);
 }
 
 .pet-info {
@@ -92,6 +94,8 @@
 .pet-info h3 {
   font-size: 1.1rem;
   margin-bottom: 0.25rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.8);
 }
 
 .pet-info p {
@@ -109,7 +113,7 @@
   font-size: 0.7rem;
   padding: 0.1rem 0.5rem;
   border-radius: var(--radius-full);
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -119,8 +123,8 @@
 }
 
 .badge-primary {
-  background: rgba(208, 188, 255, 0.2); /* md-primary with opacity */
-  color: var(--md-primary);
+  background: rgba(0, 189, 86, 0.1);
+  color: var(--accent-primary);
 }
 
 .badge-warning {
@@ -129,8 +133,8 @@
 }
 
 .badge-secondary {
-  background: var(--md-surface-variant);
-  color: var(--md-on-surface-variant);
+  background: #f0f2f8;
+  color: var(--text-secondary);
 }
 
 .badge-danger {
@@ -148,17 +152,18 @@
   align-items: center;
   justify-content: center;
   padding: 0.55rem;
-  border-radius: var(--radius-md);
-  background: var(--md-surface-variant);
-  border: 1px solid var(--md-outline-variant);
-  color: var(--md-on-surface-variant);
-  transition: all 0.2s ease;
+  border-radius: 4px;
+  background: #f0f2f8;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  color: var(--text-secondary);
+  transition: all 0.3s ease;
+  text-decoration: none;
 }
 
 .action-btn:hover {
-  background: var(--md-primary);
-  border-color: var(--md-primary);
-  color: var(--md-on-primary);
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #fff;
   transform: scale(1.05);
 }
 
@@ -172,8 +177,8 @@
   display: flex;
   gap: 1rem;
   padding: 1rem;
-  background: var(--md-surface-container);
-  border-radius: var(--radius-md);
+  background: #f8f9fd;
+  border-radius: 4px;
 }
 
 .status-icon {
@@ -197,6 +202,7 @@
 
 .status-content h4 {
   font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .status-content p {

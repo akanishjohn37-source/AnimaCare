@@ -29,7 +29,7 @@ const Unauthorized = () => {
       <div style={{
         maxWidth: '460px',
         width: '100%',
-        background: 'rgba(255,255,255,0.03)',
+        background: 'rgba(0,0,0,0.03)',
         border: '1px solid rgba(239,68,68,0.25)',
         borderRadius: '20px',
         padding: '3rem 2.5rem',
@@ -50,7 +50,7 @@ const Unauthorized = () => {
         <h2 style={{ color: '#fff', fontSize: '1.6rem', marginBottom: '0.5rem' }}>
           Access Denied
         </h2>
-        <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
+        <p style={{ color: 'rgba(0,0,0,0.5)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '2rem' }}>
           You don't have permission to view this page.
           This section is restricted to a different role.
         </p>

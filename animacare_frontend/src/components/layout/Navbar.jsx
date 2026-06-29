@@ -99,7 +99,7 @@ const Navbar = () => {
   };
 
   const role      = user?.role;
-  const color     = ROLE_COLORS[role] || '#8b5cf6';
+  const color     = ROLE_COLORS[role] || '#00bd56';
   const navItems  = NAV_MAP[role] || [];
   const RoleIcon  = ROLE_ICONS[role] || User;
   const roleLabel = user?.role?.replace('_', ' ') || '';
@@ -182,7 +182,7 @@ const Navbar = () => {
           {/* Notifications */}
           <div className="nav-profile-wrap" onBlur={() => setTimeout(() => setNotifOpen(false), 200)}>
             <button className="nav-profile-btn" style={{ padding: '0.5rem' }} onClick={() => setNotifOpen(!notifOpen)}>
-               <Bell size={20} color={unreadCount > 0 ? '#f59e0b' : 'rgba(255,255,255,0.6)'} />
+               <Bell size={20} color={unreadCount > 0 ? '#f59e0b' : 'rgba(0,0,0,0.6)'} />
                {unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}
             </button>
             {notifOpen && (
@@ -196,14 +196,14 @@ const Navbar = () => {
                 <div className="notif-list" style={{ maxHeight: '300px', overflowY: 'auto' }}>
                    {notifications.length > 0 ? (
                      notifications.map(n => (
-                       <div key={n.id} onClick={() => !n.is_read && markRead(n.id)} className={`notif-item ${!n.is_read ? 'unread' : ''}`} style={{ padding: '0.8rem', borderBottom: '1px solid rgba(255,255,255,0.05)', cursor: 'pointer', transition: 'background 0.2s' }}>
+                       <div key={n.id} onClick={() => !n.is_read && markRead(n.id)} className={`notif-item ${!n.is_read ? 'unread' : ''}`} style={{ padding: '0.8rem', borderBottom: '1px solid rgba(0,0,0,0.05)', cursor: 'pointer', transition: 'background 0.2s' }}>
                           <p style={{ margin: 0, fontWeight: 'bold', fontSize: '0.85rem' }}>{n.title}</p>
-                          <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', lineHeight: 1.4 }}>{n.message}</p>
-                          <span style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.2)' }}>{new Date(n.created_at).toLocaleString()}</span>
+                          <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)', lineHeight: 1.4 }}>{n.message}</p>
+                          <span style={{ fontSize: '0.65rem', color: 'rgba(0,0,0,0.2)' }}>{new Date(n.created_at).toLocaleString()}</span>
                        </div>
                      ))
                    ) : (
-                     <p style={{ padding: '1.5rem', textAlign: 'center', color: 'rgba(255,255,255,0.3)', fontSize: '0.8rem' }}>No notifications</p>
+                     <p style={{ padding: '1.5rem', textAlign: 'center', color: 'rgba(0,0,0,0.3)', fontSize: '0.8rem' }}>No notifications</p>
                    )}
                 </div>
               </div>
@@ -227,7 +227,7 @@ const Navbar = () => {
                 <span className="nav-user-name">{user.first_name || user.username}</span>
                 <span className="nav-user-role" style={{ color }}>{user.get_role_display || roleLabel}</span>
               </div>
-              <ChevronDown size={14} style={{ color: 'rgba(255,255,255,0.4)', transition: 'transform 0.2s', transform: dropOpen ? 'rotate(180deg)' : 'none' }} />
+              <ChevronDown size={14} style={{ color: 'rgba(0,0,0,0.4)', transition: 'transform 0.2s', transform: dropOpen ? 'rotate(180deg)' : 'none' }} />
             </button>
 
             {dropOpen && (

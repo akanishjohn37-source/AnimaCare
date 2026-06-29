@@ -8,14 +8,14 @@
 .vacc-scheduler h1 {
   font-size: 2rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #22d3ee, #818cf8, #f472b6);
+  background: var(--gradient-primary);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 0.25rem;
 }
 
 .vacc-scheduler .subtitle {
-  color: var(--md-on-surface-variant);
+  color: var(--text-secondary);
   font-size: 0.9rem;
   margin-bottom: 2rem;
 }
@@ -34,24 +34,24 @@
   align-items: center;
   gap: 0.5rem;
   padding: 1.25rem 0.75rem;
-  border-radius: 16px;
-  border: 2px solid var(--md-outline-variant);
-  background: var(--md-surface-container);
+  border-radius: 4px;
+  border: 2px solid rgba(0, 0, 0, 0.06);
+  background: #f8f9fd;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: all 0.3s ease;
   user-select: none;
 }
 
 .animal-type-card:hover {
-  border-color: var(--md-primary);
-  background: rgba(208, 188, 255, 0.05); /* md-primary */
+  border-color: var(--accent-primary);
+  background: rgba(0, 189, 86, 0.03);
   transform: translateY(-3px);
 }
 
 .animal-type-card.selected {
-  border-color: var(--md-primary);
-  background: rgba(208, 188, 255, 0.12);
-  box-shadow: 0 0 20px rgba(208, 188, 255, 0.15);
+  border-color: var(--accent-primary);
+  background: rgba(0, 189, 86, 0.08);
+  box-shadow: 0px 10px 30px -4px rgba(0, 189, 86, 0.15);
 }
 
 .animal-type-card .emoji {
@@ -61,29 +61,30 @@
 .animal-type-card .label {
   font-size: 0.8rem;
   font-weight: 700;
-  color: rgba(255,255,255,0.7);
+  color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .animal-type-card.selected .label {
-  color: var(--md-primary);
+  color: var(--accent-primary);
 }
 
 /* ── Form Section ── */
 .vacc-form-section {
-  background: var(--md-surface-container);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
   padding: 2rem;
   margin-bottom: 2rem;
   animation: fadeSlideUp 0.3s ease;
+  box-shadow: 0px 24px 48px -13px rgba(0,0,0,0.05);
 }
 
 .vacc-form-section h2 {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #fff;
+  color: rgba(0, 0, 0, 0.8);
   margin-bottom: 1.25rem;
   display: flex;
   align-items: center;
@@ -104,8 +105,8 @@
 .vacc-field label {
   display: block;
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.5);
-  font-weight: 600;
+  color: var(--text-secondary);
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin-bottom: 0.35rem;
@@ -115,42 +116,45 @@
 .vacc-field select {
   width: 100%;
   padding: 0.7rem 1rem;
-  border-radius: 10px;
-  border: 1px solid var(--md-outline-variant);
-  background: var(--md-surface-container-high);
-  color: var(--md-on-surface);
+  border-radius: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  color: var(--text-primary);
   font-size: 0.9rem;
-  transition: border-color 0.2s;
+  transition: border-color 0.3s;
   box-sizing: border-box;
 }
 
 .vacc-field input:focus,
 .vacc-field select:focus {
   outline: none;
-  border-color: var(--md-primary);
-  background: rgba(208, 188, 255, 0.05);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 189, 86, 0.15);
 }
 
 .vacc-btn-generate {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.85rem 2rem;
-  border-radius: 12px;
-  border: none;
-  font-size: 0.95rem;
+  padding: 12px 2rem;
+  border-radius: 4px;
+  border: 1px solid var(--accent-primary);
+  font-size: 12px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
   cursor: pointer;
   transition: all 0.3s ease;
-  background: linear-gradient(135deg, #818cf8, #6366f1);
+  background: var(--accent-primary);
   color: #fff;
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+  box-shadow: none;
   margin-top: 0.5rem;
 }
 
 .vacc-btn-generate:hover {
+  background: transparent;
+  color: var(--accent-primary);
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(99, 102, 241, 0.45);
 }
 
 .vacc-btn-generate:disabled {
@@ -167,11 +171,12 @@
 }
 
 .vacc-schedule-card {
-  background: var(--md-surface-container);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
   overflow: hidden;
   animation: fadeSlideUp 0.3s ease;
+  box-shadow: 0px 24px 48px -13px rgba(0,0,0,0.05);
 }
 
 .vacc-schedule-header {
@@ -179,13 +184,13 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--md-outline-variant);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.3s;
 }
 
 .vacc-schedule-header:hover {
-  background: rgba(255,255,255,0.03);
+  background: rgba(0, 0, 0, 0.02);
 }
 
 .vacc-schedule-header .info {
@@ -197,30 +202,30 @@
 .vacc-schedule-header .info .animal-icon {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  background: rgba(129, 140, 248, 0.1);
-  border: 1px solid rgba(129, 140, 248, 0.2);
+  background: rgba(0, 189, 86, 0.08);
+  border: 1px solid rgba(0, 189, 86, 0.15);
 }
 
 .vacc-schedule-header .info .details h3 {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #fff;
+  color: rgba(0, 0, 0, 0.8);
   margin: 0;
 }
 
 .vacc-schedule-header .info .details .meta {
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.4);
+  color: var(--text-tertiary);
   margin-top: 2px;
 }
 
 .vacc-schedule-header .toggle-icon {
-  color: rgba(255,255,255,0.4);
+  color: var(--text-tertiary);
   transition: transform 0.3s;
 }
 
@@ -238,13 +243,13 @@
   letter-spacing: 0.04em;
 }
 
-.track-puppy     { background: rgba(74,222,128,0.12); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
-.track-kitten    { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
-.track-cattle    { background: rgba(239,68,68,0.12);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
-.track-small_ruminant { background: rgba(34,211,238,0.12); color: #22d3ee; border: 1px solid rgba(34,211,238,0.3); }
-.track-poultry   { background: rgba(245,158,11,0.12); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
-.track-equine    { background: rgba(167,139,250,0.12);color: #a78bfa; border: 1px solid rgba(167,139,250,0.3); }
-.track-custom    { background: rgba(156,163,175,0.12);color: #9ca3af; border: 1px solid rgba(156,163,175,0.3); }
+.track-puppy     { background: rgba(0,189,86,0.1); color: #00bd56; border: 1px solid rgba(0,189,86,0.2); }
+.track-kitten    { background: rgba(245,158,11,0.1); color: #d97706; border: 1px solid rgba(245,158,11,0.2); }
+.track-cattle    { background: rgba(231,76,60,0.1);  color: #e74c3c; border: 1px solid rgba(231,76,60,0.2); }
+.track-small_ruminant { background: rgba(32,125,255,0.1); color: #207dff; border: 1px solid rgba(32,125,255,0.2); }
+.track-poultry   { background: rgba(245,158,11,0.1); color: #d97706; border: 1px solid rgba(245,158,11,0.2); }
+.track-equine    { background: rgba(139,92,246,0.1); color: #7c3aed; border: 1px solid rgba(139,92,246,0.2); }
+.track-custom    { background: rgba(0,0,0,0.05); color: #808080; border: 1px solid rgba(0,0,0,0.1); }
 
 /* ── Timeline Items ── */
 .vacc-timeline {
@@ -256,14 +261,14 @@
   align-items: flex-start;
   gap: 1rem;
   padding: 0.85rem 0;
-  border-bottom: 1px solid var(--md-outline-variant);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   position: relative;
-  transition: background 0.2s;
+  transition: background 0.3s;
 }
 
 .vacc-timeline-item:hover {
-  background: rgba(255,255,255,0.02);
-  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 4px;
   padding-left: 0.5rem;
 }
 
@@ -279,13 +284,13 @@
 .vacc-timeline-item .date-col .day {
   font-size: 1.3rem;
   font-weight: 800;
-  color: #fff;
+  color: rgba(0, 0, 0, 0.8);
   line-height: 1;
 }
 
 .vacc-timeline-item .date-col .month-year {
   font-size: 0.65rem;
-  color: rgba(255,255,255,0.4);
+  color: var(--text-tertiary);
   text-transform: uppercase;
   font-weight: 600;
 }
@@ -297,20 +302,20 @@
 .vacc-timeline-item .content .title {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #fff;
+  color: rgba(0, 0, 0, 0.8);
   margin-bottom: 0.2rem;
 }
 
 .vacc-timeline-item .content .desc {
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.45);
+  color: var(--text-secondary);
   line-height: 1.5;
 }
 
 .vacc-timeline-item .type-badge {
   display: inline-flex;
   padding: 0.12rem 0.55rem;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 0.62rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -318,58 +323,58 @@
   margin-bottom: 0.25rem;
 }
 
-.type-injection  { background: rgba(74,222,128,0.15); color: #4ade80; }
-.type-deworming  { background: rgba(251,191,36,0.15); color: #fbbf24; }
-.type-annual     { background: rgba(129,140,248,0.15); color: #818cf8; }
-.type-seasonal   { background: rgba(34,211,238,0.15); color: #22d3ee; }
+.type-injection  { background: rgba(0,189,86,0.1); color: #00bd56; }
+.type-deworming  { background: rgba(245,158,11,0.1); color: #d97706; }
+.type-annual     { background: rgba(32,125,255,0.1); color: #207dff; }
+.type-seasonal   { background: rgba(139,92,246,0.1); color: #7c3aed; }
 
 .vacc-complete-btn {
   padding: 0.35rem 0.7rem;
-  border-radius: 8px;
-  border: 1px solid rgba(74,222,128,0.3);
-  background: rgba(74,222,128,0.08);
-  color: #4ade80;
+  border-radius: 4px;
+  border: 1px solid rgba(0,189,86,0.2);
+  background: rgba(0,189,86,0.06);
+  color: #00bd56;
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s;
   white-space: nowrap;
 }
 
 .vacc-complete-btn:hover {
-  background: rgba(74,222,128,0.2);
+  background: rgba(0,189,86,0.15);
 }
 
 .vacc-complete-btn.done {
-  border-color: rgba(156,163,175,0.2);
-  background: rgba(156,163,175,0.08);
-  color: rgba(156,163,175,0.5);
+  border-color: rgba(0,0,0,0.08);
+  background: rgba(0,0,0,0.03);
+  color: rgba(0,0,0,0.3);
   cursor: default;
   text-decoration: line-through;
 }
 
 .vacc-timeline-item.completed .content .title {
   text-decoration: line-through;
-  color: rgba(255,255,255,0.3);
+  color: rgba(0,0,0,0.25);
 }
 
 .vacc-timeline-item.completed .content .desc {
-  color: rgba(255,255,255,0.2);
+  color: rgba(0,0,0,0.15);
 }
 
 /* ── Custom Track Message ── */
 .custom-track-message {
-  background: rgba(245,158,11,0.08);
-  border: 1px solid rgba(245,158,11,0.25);
-  border-radius: 14px;
+  background: rgba(245,158,11,0.06);
+  border: 1px solid rgba(245,158,11,0.15);
+  border-radius: 4px;
   padding: 1.5rem;
   text-align: center;
-  color: rgba(255,255,255,0.7);
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
 .custom-track-message h3 {
-  color: #f59e0b;
+  color: #d97706;
   margin-bottom: 0.5rem;
 }
 
@@ -377,7 +382,7 @@
 .vacc-empty-state {
   text-align: center;
   padding: 4rem 2rem;
-  color: rgba(255,255,255,0.3);
+  color: var(--text-tertiary);
 }
 
 .vacc-empty-state .emoji-large {
@@ -388,18 +393,18 @@
 /* ── Delete schedule button ── */
 .vacc-delete-btn {
   padding: 0.4rem 0.8rem;
-  border-radius: 8px;
-  border: 1px solid rgba(239,68,68,0.3);
-  background: rgba(239,68,68,0.08);
-  color: #f87171;
+  border-radius: 4px;
+  border: 1px solid rgba(231,76,60,0.2);
+  background: rgba(231,76,60,0.06);
+  color: #e74c3c;
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s;
 }
 
 .vacc-delete-btn:hover {
-  background: rgba(239,68,68,0.2);
+  background: rgba(231,76,60,0.15);
 }
 
 /* ── Animations ── */

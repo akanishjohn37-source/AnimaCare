@@ -145,7 +145,7 @@ const PetPassportForm = () => {
                   {avatarPreview ? <img src={avatarPreview} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Camera size={32} />}
                 </div>
                 <p style={{ marginTop: '0.5rem', marginBottom: '0.2rem' }}>Upload Avatar</p>
-                <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', textAlign: 'center' }}>(Max 5MB, Auto-compressed)</p>
+                <p style={{ fontSize: '0.7rem', color: 'rgba(0,0,0,0.4)', textAlign: 'center' }}>(Max 5MB, Auto-compressed)</p>
               </label>
               <input id="pet-avatar" name="avatar" type="file" accept="image/*" style={{ display: 'none' }}
                 onChange={async (event) => {

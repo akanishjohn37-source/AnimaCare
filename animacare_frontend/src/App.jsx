@@ -49,8 +49,8 @@ const PageLoader = () => (
   }}>
     <div style={{
       width: 48, height: 48,
-      border: '4px solid rgba(139,92,246,0.2)',
-      borderTopColor: '#8b5cf6',
+      border: '4px solid rgba(0,189,86,0.2)',
+      borderTopColor: '#00bd56',
       borderRadius: '50%',
       animation: 'spin 0.8s linear infinite',
     }} />
@@ -66,17 +66,17 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: '3rem', textAlign: 'center', color: '#fca5a5' }}>
+        <div style={{ padding: '3rem', textAlign: 'center', color: '#e74c3c' }}>
           <h3>⚠ Module Error</h3>
-          <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.4)' }}>
+          <p style={{ fontSize: '0.85rem', color: 'rgba(0,0,0,0.4)' }}>
             {this.state.error?.message}
           </p>
           <button
             onClick={() => this.setState({ hasError: false })}
             style={{
               marginTop: '1rem', padding: '0.6rem 1.25rem',
-              background: '#7c3aed', color: '#fff',
-              border: 'none', borderRadius: '8px', cursor: 'pointer',
+              background: '#207dff', color: '#fff',
+              border: 'none', borderRadius: '4px', cursor: 'pointer',
             }}
           >
             Retry

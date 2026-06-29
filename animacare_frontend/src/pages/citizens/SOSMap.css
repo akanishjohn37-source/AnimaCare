@@ -3,7 +3,7 @@
   margin: 0 auto;
 }
 
-.text-danger { color: var(--md-error); text-shadow: 0 0 10px rgba(255, 180, 171, 0.4); }
+.text-danger { color: var(--danger); }
 
 .sos-layout {
   display: grid;
@@ -25,7 +25,7 @@
 .map-placeholder {
   position: relative;
   height: 450px;
-  background: var(--md-surface-container);
+  background: #f8f9fd;
 }
 
 .map-img-bg {
@@ -49,7 +49,7 @@
 }
 
 .map-pin.pulse {
-  color: var(--md-error);
+  color: var(--danger);
   animation: bounce 2s infinite;
 }
 
@@ -61,14 +61,14 @@
 
 .map-controls {
   padding: 1.5rem;
-  background: rgba(0,0,0,0.2);
+  background: rgba(0,0,0,0.05);
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .helper-text {
-  color: var(--md-on-surface-variant);
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -79,34 +79,36 @@
 .panel-title {
   margin-bottom: 1.5rem;
   font-size: 1.25rem;
-  border-bottom: 1px solid var(--md-outline-variant);
+  font-weight: 700;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   padding-bottom: 0.5rem;
+  color: rgba(0, 0, 0, 0.8);
 }
 
 .photo-upload-box {
-  border: 2px dashed var(--md-outline-variant);
-  border-radius: var(--radius-md);
+  border: 2px dashed rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
   padding: 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  color: var(--md-on-surface-variant);
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
-  background: var(--md-surface-container);
+  transition: all 0.3s;
+  background: #f8f9fd;
 }
 
 .photo-upload-box:hover {
-  border-color: var(--md-primary);
-  color: var(--md-primary);
-  background: rgba(208, 188, 255, 0.05); /* md-primary with opacity */
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: rgba(0, 189, 86, 0.03);
 }
 
 .disclaimer {
   text-align: center;
   font-size: 0.8rem;
-  color: var(--md-on-surface-variant);
+  color: var(--text-secondary);
   margin-top: 1rem;
 }
 
@@ -133,13 +135,13 @@
 }
 
 .municipality-tooltip {
-  background: rgba(15, 23, 42, 0.95) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  color: #f8fafc !important;
+  background: rgba(0, 0, 0, 0.85) !important;
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+  color: #fff !important;
   font-weight: 700 !important;
-  border-radius: 8px !important;
+  border-radius: 4px !important;
   padding: 6px 12px !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
   font-family: inherit !important;
   font-size: 0.8rem !important;
 }

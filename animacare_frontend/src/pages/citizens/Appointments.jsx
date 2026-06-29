@@ -193,8 +193,8 @@ const Appointments = () => {
     width: '100%',
     padding: '0.85rem 1rem',
     borderRadius: '12px',
-    background: 'rgba(255,255,255,0.05)',
-    border: '1px solid rgba(255,255,255,0.1)',
+    background: 'rgba(0,0,0,0.05)',
+    border: '1px solid rgba(0,0,0,0.1)',
     color: '#fff',
     outline: 'none',
     fontSize: '0.9rem',
@@ -206,7 +206,7 @@ const Appointments = () => {
 
   const labelStyle = {
     display: 'block',
-    color: 'rgba(255,255,255,0.5)',
+    color: 'rgba(0,0,0,0.5)',
     fontSize: '0.75rem',
     fontWeight: 600,
     marginBottom: '0.5rem',
@@ -219,7 +219,7 @@ const Appointments = () => {
       <div className="appointments-header">
         <div>
           <h1 className="gradient-text" style={{ fontSize: '2.5rem', fontWeight: 800, margin: 0 }}>Vet Appointments</h1>
-          <p style={{ color: 'rgba(255,255,255,0.4)', marginTop: '0.5rem' }}>Discover specialized care and manage your pet's clinical schedule.</p>
+          <p style={{ color: 'rgba(0,0,0,0.4)', marginTop: '0.5rem' }}>Discover specialized care and manage your pet's clinical schedule.</p>
         </div>
         <div style={{ display: 'flex', gap: '1rem' }}>
           {appointments.some(a => a.status === 'Cancelled') && (
@@ -247,9 +247,9 @@ const Appointments = () => {
             {vets.map(vet => (
               <motion.div 
                 key={vet.id}
-                whileHover={{ y: -4, backgroundColor: 'rgba(255,255,255,0.03)' }}
+                whileHover={{ y: -4, backgroundColor: 'rgba(0,0,0,0.03)' }}
                 className="glass-panel"
-                style={{ padding: '1.5rem', border: '1px solid rgba(255,255,255,0.06)' }}
+                style={{ padding: '1.5rem', border: '1px solid rgba(0,0,0,0.06)' }}
               >
                 <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.2rem' }}>
                   <img 
@@ -260,7 +260,7 @@ const Appointments = () => {
                   <div style={{ flex: 1 }}>
                     <h3 style={{ color: '#fff', margin: 0, fontSize: '1.1rem' }}>Dr. {vet.first_name || vet.username} {vet.last_name}</h3>
                     <p style={{ color: '#22d3ee', fontSize: '0.75rem', fontWeight: 600, margin: '4px 0' }}>{vet.veterinarian_profile?.specialization || 'General Veterinarian'}</p>
-                    <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.72rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                    <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.72rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                        <MapPin size={12} /> {vet.veterinarian_profile?.clinic_hospital_name || 'AnimaCare Clinic'}
                     </p>
                   </div>
@@ -268,7 +268,7 @@ const Appointments = () => {
                 <button 
                   onClick={() => openBookingForVet(vet)}
                   className="btn btn-secondary" 
-                  style={{ width: '100%', fontSize: '0.85rem', padding: '0.6rem', background: 'rgba(255,255,255,0.05)' }}
+                  style={{ width: '100%', fontSize: '0.85rem', padding: '0.6rem', background: 'rgba(0,0,0,0.05)' }}
                 >
                   Schedule Visit
                 </button>
@@ -287,7 +287,7 @@ const Appointments = () => {
               <button 
                 onClick={handleClearCompleted} 
                 className="btn btn-secondary" 
-                style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', border: '1px solid #10b981', color: '#10b981' }}
+                style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', border: '1px solid #207dff', color: '#207dff' }}
               >
                 Clear Completed
               </button>
@@ -299,7 +299,7 @@ const Appointments = () => {
                 <div 
                   key={appt.id}
                   className="glass-panel"
-                  style={{ padding: '1.2rem', border: '1px solid rgba(255,255,255,0.05)' }}
+                  style={{ padding: '1.2rem', border: '1px solid rgba(0,0,0,0.05)' }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div style={{ flex: 1 }}>
@@ -312,8 +312,8 @@ const Appointments = () => {
                             {appt.status}
                          </span>
                       </div>
-                      <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', margin: '2px 0' }}>Dr. {appt.vet_name}</p>
-                      <p style={{ color: '#8b5cf6', fontSize: '0.75rem', fontWeight: 600, marginTop: '8px', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.75rem', margin: '2px 0' }}>Dr. {appt.vet_name}</p>
+                      <p style={{ color: '#00bd56', fontSize: '0.75rem', fontWeight: 600, marginTop: '8px', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                          <Clock size={12} /> {new Date(appt.date).toLocaleDateString()} • {new Date(appt.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
@@ -329,7 +329,7 @@ const Appointments = () => {
                 </div>
               ))
             ) : (
-              <p style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.85rem', textAlign: 'center' }}>No visits scheduled.</p>
+              <p style={{ color: 'rgba(0,0,0,0.2)', fontSize: '0.85rem', textAlign: 'center' }}>No visits scheduled.</p>
             )}
           </div>
         </div>
@@ -358,7 +358,7 @@ const Appointments = () => {
               maxWidth: 520, 
               maxHeight: '90vh', 
               position: 'relative', 
-              border: '1px solid rgba(255,255,255,0.15)', 
+              border: '1px solid rgba(0,0,0,0.15)', 
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
               display: 'flex',
               flexDirection: 'column',
@@ -373,9 +373,9 @@ const Appointments = () => {
                 position: 'absolute', 
                 top: '1.25rem', 
                 right: '1.25rem', 
-                background: 'rgba(255,255,255,0.05)', 
+                background: 'rgba(0,0,0,0.05)', 
                 border: 'none', 
-                color: 'rgba(255,255,255,0.6)', 
+                color: 'rgba(0,0,0,0.6)', 
                 cursor: 'pointer',
                 width: '32px',
                 height: '32px',
@@ -392,11 +392,11 @@ const Appointments = () => {
             </button>
             
             {/* Modal Header */}
-            <div style={{ padding: '1.75rem 2rem 1.25rem 2rem', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+            <div style={{ padding: '1.75rem 2rem 1.25rem 2rem', borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
               <h2 style={{ color: '#fff', margin: 0, fontSize: '1.5rem', fontWeight: 700, paddingRight: '2.5rem' }}>
                 {selectedVet ? `Visit Dr. ${selectedVet.first_name || selectedVet.username}` : 'New Appointment'}
               </h2>
-              <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem', marginTop: '0.25rem', marginBottom: 0 }}>
+              <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.85rem', marginTop: '0.25rem', marginBottom: 0 }}>
                 Select your animal and choose an available consultation slot.
               </p>
             </div>
@@ -427,7 +427,7 @@ const Appointments = () => {
                         <option value="pet">Pet</option>
                         <option value="livestock">Livestock</option>
                       </select>
-                      <ChevronDown size={16} style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none' }} />
+                      <ChevronDown size={16} style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'rgba(0,0,0,0.3)', pointerEvents: 'none' }} />
                     </div>
                   </div>
   
@@ -455,7 +455,7 @@ const Appointments = () => {
                           ))
                         )}
                       </select>
-                      <ChevronDown size={16} style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none' }} />
+                      <ChevronDown size={16} style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'rgba(0,0,0,0.3)', pointerEvents: 'none' }} />
                     </div>
                   </div>
                 </div>
@@ -477,7 +477,7 @@ const Appointments = () => {
                         <option value="">-- Choose Veterinarian --</option>
                         {vets.map(v => <option key={v.id} value={v.id}>Dr. {v.first_name || v.username} {v.last_name}</option>)}
                       </select>
-                      <ChevronDown size={16} style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'rgba(255,255,255,0.3)', pointerEvents: 'none' }} />
+                      <ChevronDown size={16} style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'rgba(0,0,0,0.3)', pointerEvents: 'none' }} />
                     </div>
                   </div>
                 )}
@@ -487,7 +487,7 @@ const Appointments = () => {
                   const activeVetId = selectedVet?.id || (quickVetId ? parseInt(quickVetId) : null);
                   if (!activeVetId) {
                     return (
-                      <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', marginTop: '0.3rem' }}>
+                      <p style={{ color: 'rgba(0,0,0,0.3)', fontSize: '0.75rem', marginTop: '0.3rem' }}>
                         Please select a veterinarian first to see available dates and slots.
                       </p>
                     );
@@ -575,7 +575,7 @@ const Appointments = () => {
                               ? 'rgba(239, 68, 68, 0.05)' 
                               : 'rgba(255, 255, 255, 0.02)',
                           color: isOutside 
-                            ? 'rgba(255,255,255,0.3)' 
+                            ? 'rgba(0,0,0,0.3)' 
                             : isUnselectable 
                               ? '#ef4444' 
                               : isSelected 
@@ -603,8 +603,8 @@ const Appointments = () => {
                               type="button"
                               onClick={handlePrevMonth}
                               style={{
-                                background: 'rgba(255,255,255,0.05)',
-                                border: '1px solid rgba(255,255,255,0.1)',
+                                background: 'rgba(0,0,0,0.05)',
+                                border: '1px solid rgba(0,0,0,0.1)',
                                 borderRadius: '4px',
                                 color: '#fff',
                                 padding: '2px 6px',
@@ -621,8 +621,8 @@ const Appointments = () => {
                               type="button"
                               onClick={handleNextMonth}
                               style={{
-                                background: 'rgba(255,255,255,0.05)',
-                                border: '1px solid rgba(255,255,255,0.1)',
+                                background: 'rgba(0,0,0,0.05)',
+                                border: '1px solid rgba(0,0,0,0.1)',
                                 borderRadius: '4px',
                                 color: '#fff',
                                 padding: '2px 6px',
@@ -648,7 +648,7 @@ const Appointments = () => {
                             textAlign: 'center',
                             fontWeight: 600,
                             fontSize: '0.7rem',
-                            color: 'rgba(255,255,255,0.4)',
+                            color: 'rgba(0,0,0,0.4)',
                             marginBottom: '0.5rem'
                           }}>
                             <span>Sun</span>
@@ -684,7 +684,7 @@ const Appointments = () => {
                               const daySlots = slots.filter(s => s.vet === activeVetId && s.date === selectedDate);
                               if (daySlots.length === 0) {
                                   return (
-                                    <div style={{ gridColumn: 'span 3', color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem', textAlign: 'center', padding: '1rem' }}>
+                                    <div style={{ gridColumn: 'span 3', color: 'rgba(0,0,0,0.4)', fontSize: '0.85rem', textAlign: 'center', padding: '1rem' }}>
                                       No slots scheduled for this day.
                                     </div>
                                   );
@@ -710,8 +710,8 @@ const Appointments = () => {
                                       border: isSelected 
                                         ? '1px solid #4ade80' 
                                         : isFull 
-                                          ? '1px solid rgba(255,255,255,0.05)' 
-                                          : '1px solid rgba(255,255,255,0.15)',
+                                          ? '1px solid rgba(0,0,0,0.05)' 
+                                          : '1px solid rgba(0,0,0,0.15)',
                                       background: isSelected 
                                         ? 'rgba(74, 222, 128, 0.15)' 
                                         : isFull 
@@ -719,7 +719,7 @@ const Appointments = () => {
                                           : 'rgba(255, 255, 255, 0.03)',
                                       cursor: isFull ? 'not-allowed' : 'pointer',
                                       opacity: isFull ? 0.35 : 1,
-                                      color: isFull ? 'rgba(255,255,255,0.3)' : isSelected ? '#4ade80' : '#fff',
+                                      color: isFull ? 'rgba(0,0,0,0.3)' : isSelected ? '#4ade80' : '#fff',
                                       transition: 'all 0.2s ease',
                                       display: 'flex',
                                       flexDirection: 'column',
@@ -732,7 +732,7 @@ const Appointments = () => {
                                     <div style={{ fontSize: '0.7rem', color: isFull ? '#ef4444' : '#4ade80', fontWeight: 600 }}>
                                       {isFull ? '0 left' : `${remaining} left`}
                                     </div>
-                                    <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)' }}>
+                                    <div style={{ fontSize: '0.65rem', color: 'rgba(0,0,0,0.4)' }}>
                                       Total: {s.max_appointments}
                                     </div>
                                   </div>
@@ -784,7 +784,7 @@ const Appointments = () => {
           width: auto;
         }
         .icon-accent {
-          color: #8b5cf6;
+          color: #00bd56;
         }
         .appointments-header {
           display: flex;
@@ -804,14 +804,14 @@ const Appointments = () => {
           gap: 1.25rem;
         }
         .modal-close-btn {
-          background: rgba(255,255,255,0.05);
+          background: rgba(0,0,0,0.05);
           border: none;
-          color: rgba(255,255,255,0.6);
+          color: rgba(0,0,0,0.6);
           cursor: pointer;
           transition: all 0.2s;
         }
         .modal-close-btn:hover {
-          background-color: rgba(255,255,255,0.1) !important;
+          background-color: rgba(0,0,0,0.1) !important;
           color: #fff !important;
         }
         .modal-scroll-body::-webkit-scrollbar {

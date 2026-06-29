@@ -119,7 +119,7 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
       {/* ── Existing Schedules from DB ── */}
       {!loadingExisting && existingSchedules.length > 0 && (
         <div style={{ marginBottom: '1.5rem' }}>
-          <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em', marginBottom: '0.6rem' }}>
+          <p style={{ color: 'rgba(0,0,0,0.5)', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em', marginBottom: '0.6rem' }}>
             📋 Existing Injection Records
           </p>
           {existingSchedules.map(schedule => {
@@ -148,7 +148,7 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
                     </span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)' }}>
                       {completed}/{total} done ({pct}%)
                     </span>
                     <button
@@ -163,7 +163,7 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
                   </div>
                 </div>
                 {/* Progress bar */}
-                <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 6, height: 6, marginBottom: '0.6rem', overflow: 'hidden' }}>
+                <div style={{ background: 'rgba(0,0,0,0.06)', borderRadius: 6, height: 6, marginBottom: '0.6rem', overflow: 'hidden' }}>
                   <div style={{
                     width: `${pct}%`, height: '100%', borderRadius: 6,
                     background: pct === 100 ? '#4ade80' : 'linear-gradient(90deg, #818cf8, #6366f1)',
@@ -180,7 +180,7 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
                         <div key={item.id} style={{
                           display: 'flex', alignItems: 'center', gap: '0.5rem',
                           padding: '0.35rem 0.5rem', borderRadius: 6,
-                          background: item.is_completed ? 'rgba(74,222,128,0.04)' : 'rgba(255,255,255,0.02)',
+                          background: item.is_completed ? 'rgba(74,222,128,0.04)' : 'rgba(0,0,0,0.02)',
                           fontSize: '0.78rem',
                         }}>
                           <span style={{
@@ -193,12 +193,12 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
                           </span>
                           <span style={{
                             flex: 1, fontWeight: 600,
-                            color: item.is_completed ? 'rgba(255,255,255,0.3)' : '#fff',
+                            color: item.is_completed ? 'rgba(0,0,0,0.3)' : '#fff',
                             textDecoration: item.is_completed ? 'line-through' : 'none',
                           }}>
                             {item.title}
                           </span>
-                          <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.68rem', whiteSpace: 'nowrap' }}>
+                          <span style={{ color: 'rgba(0,0,0,0.3)', fontSize: '0.68rem', whiteSpace: 'nowrap' }}>
                             {formatDate(item.scheduled_date)}
                           </span>
                           {(() => {
@@ -236,7 +236,7 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
                             } else if (isPast) {
                               return <span style={{ color: '#ef4444', fontSize: '0.62rem', fontWeight: 700, background: 'rgba(239,68,68,0.1)', padding: '0.1rem 0.3rem', borderRadius: 4 }}>Missed</span>;
                             } else {
-                              return <span style={{ color: 'rgba(255,255,255,0.2)', fontSize: '0.58rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                              return <span style={{ color: 'rgba(0,0,0,0.2)', fontSize: '0.58rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                                 <span>🔒</span>
                                 <span>{daysUntil}d</span>
                               </span>;
@@ -253,10 +253,10 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
       )}
 
       {/* ── New Injection Confirmation ── */}
-      <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em', marginBottom: '0.5rem' }}>
+      <p style={{ color: 'rgba(0,0,0,0.5)', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em', marginBottom: '0.5rem' }}>
         💉 Administer New Injections Today
       </p>
-      <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.78rem', marginBottom: '0.6rem' }}>
+      <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.78rem', marginBottom: '0.6rem' }}>
         Check which injections were given during this visit to generate future reminders:
       </p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginBottom: '0.85rem' }}>
@@ -264,8 +264,8 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
           <label key={v.key} style={{
             display: 'flex', alignItems: 'center', gap: '0.75rem',
             padding: '0.6rem 0.85rem', borderRadius: 8, cursor: 'pointer',
-            background: checked.includes(v.key) ? 'rgba(74,222,128,0.08)' : 'rgba(255,255,255,0.02)',
-            border: `1px solid ${checked.includes(v.key) ? 'rgba(74,222,128,0.3)' : 'rgba(255,255,255,0.06)'}`,
+            background: checked.includes(v.key) ? 'rgba(74,222,128,0.08)' : 'rgba(0,0,0,0.02)',
+            border: `1px solid ${checked.includes(v.key) ? 'rgba(74,222,128,0.3)' : 'rgba(0,0,0,0.06)'}`,
             transition: 'all 0.2s',
           }}>
             <input
@@ -274,7 +274,7 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
               onChange={() => toggle(v.key)}
               style={{ width: 15, height: 15, accentColor: '#4ade80' }}
             />
-            <span style={{ fontWeight: 600, color: checked.includes(v.key) ? '#4ade80' : 'rgba(255,255,255,0.8)', fontSize: '0.82rem' }}>
+            <span style={{ fontWeight: 600, color: checked.includes(v.key) ? '#4ade80' : 'rgba(0,0,0,0.8)', fontSize: '0.82rem' }}>
               {v.label}
             </span>
           </label>
@@ -285,7 +285,7 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
         onClick={handleSave}
         style={{
           padding: '0.6rem 1.25rem', borderRadius: 10, border: 'none',
-          background: checked.length > 0 ? 'linear-gradient(135deg, #818cf8, #6366f1)' : 'rgba(255,255,255,0.08)',
+          background: checked.length > 0 ? 'linear-gradient(135deg, #818cf8, #6366f1)' : 'rgba(0,0,0,0.08)',
           color: '#fff', fontWeight: 700, fontSize: '0.85rem', cursor: checked.length > 0 ? 'pointer' : 'not-allowed',
           opacity: checked.length > 0 ? 1 : 0.5, transition: 'all 0.2s',
         }}
@@ -299,7 +299,7 @@ const InjectionChecklistInline = ({ options, petId, petDetail, age, authFetch, i
           <p style={{ color: '#4ade80', fontWeight: 700, fontSize: '0.85rem', margin: '0 0 0.25rem 0' }}>
             ✅ New timeline generated with {(justGenerated.items || []).filter(i => i.item_type !== 'deworming').length} injection reminders!
           </p>
-          <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.72rem', margin: 0 }}>
+          <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.72rem', margin: 0 }}>
             📱 Owner has been notified. Deworming reminders set 4 days before each injection.
           </p>
         </div>
@@ -686,8 +686,8 @@ const VetDashboard = () => {
   const tabBtnStyle = (key) => ({
     padding: '0.55rem 1.25rem',
     background: activeTab === key ? 'rgba(74,222,128,0.15)' : 'transparent',
-    border: `1px solid ${activeTab === key ? 'rgba(74,222,128,0.4)' : 'rgba(255,255,255,0.1)'}`,
-    color: activeTab === key ? '#4ade80' : 'rgba(255,255,255,0.5)',
+    border: `1px solid ${activeTab === key ? 'rgba(74,222,128,0.4)' : 'rgba(0,0,0,0.1)'}`,
+    color: activeTab === key ? '#4ade80' : 'rgba(0,0,0,0.5)',
     borderRadius: 10, cursor: 'pointer', fontSize: '0.87rem', fontWeight: 600,
     transition: 'all 0.2s',
   });
@@ -712,7 +712,7 @@ const VetDashboard = () => {
                 📍 Local Body: {user?.zone || 'Kollam Corporation'}
               </span>
             </div>
-            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.83rem', margin: 0 }}>Dr. {user?.first_name} {user?.last_name} — Attending Veterinarian</p>
+            <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.83rem', margin: 0 }}>Dr. {user?.first_name} {user?.last_name} — Attending Veterinarian</p>
           </div>
         </div>
       </div>
@@ -766,7 +766,7 @@ const VetDashboard = () => {
                                 <h4 style={{ color: '#fff', margin: 0, fontSize: '1.2rem', fontWeight: 'bold' }}>
                                   {currentAppt.pet_detail?.name || currentAppt.livestock_detail?.name}{currentAppt.pet_detail?.species || currentAppt.livestock_detail?.species ? ` (${currentAppt.pet_detail?.species || currentAppt.livestock_detail?.species})` : ''}
                                 </h4>
-                                <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem', margin: '4px 0' }}>
+                                <p style={{ color: 'rgba(0,0,0,0.6)', fontSize: '0.85rem', margin: '4px 0' }}>
                                   Owner: {currentAppt.owner_name}
                                 </p>
                                 <span style={{ fontSize: '0.8rem', color: '#4ade80', fontWeight: '600' }}>
@@ -828,7 +828,7 @@ const VetDashboard = () => {
                         );
                       })()
                     ) : (
-                      <div style={{ padding: '2rem', textAlign: 'center', color: 'rgba(255,255,255,0.3)' }}>
+                      <div style={{ padding: '2rem', textAlign: 'center', color: 'rgba(0,0,0,0.3)' }}>
                         No active patients in the queue.
                       </div>
                     )}
@@ -836,28 +836,28 @@ const VetDashboard = () => {
                     {/* Upcoming in Queue */}
                     {queueData.length > 1 && (
                       <div>
-                        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+                        <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.5rem' }}>
                           Upcoming in Line ({queueData.length - 1})
                         </p>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                           {queueData.slice(1).map((appt, idx) => (
                             <div key={appt.id} className="glass-panel" style={{
                               padding: '0.75rem 1rem',
-                              border: '1px solid rgba(255,255,255,0.05)',
+                              border: '1px solid rgba(0,0,0,0.05)',
                               display: 'flex',
                               justifyContent: 'space-between',
                               alignItems: 'center'
                             }}>
                               <div>
-                                <h5 style={{ color: 'rgba(255,255,255,0.9)', margin: 0, fontSize: '0.9rem' }}>
-                                  <span style={{ color: 'rgba(255,255,255,0.3)', marginRight: '0.5rem' }}>#{idx + 1}</span>
+                                <h5 style={{ color: 'rgba(0,0,0,0.9)', margin: 0, fontSize: '0.9rem' }}>
+                                  <span style={{ color: 'rgba(0,0,0,0.3)', marginRight: '0.5rem' }}>#{idx + 1}</span>
                                   {appt.pet_detail?.name || appt.livestock_detail?.name} {appt.pet_detail?.species || appt.livestock_detail?.species ? `(${appt.pet_detail?.species || appt.livestock_detail?.species})` : ''}
                                 </h5>
-                                <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', margin: 0 }}>
+                                <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.75rem', margin: 0 }}>
                                   Owner: {appt.owner_name}
                                 </p>
                               </div>
-                              <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.3)' }}>
+                              <span style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.3)' }}>
                                 {getSlotAndQueueInfo(appt, queueData)}
                               </span>
                             </div>
@@ -868,7 +868,7 @@ const VetDashboard = () => {
 
                     {/* Skipped Patients */}
                     {skippedList.length > 0 && (
-                      <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                      <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(0,0,0,0.08)' }}>
                         <p style={{ color: '#ef4444', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '0.5rem' }}>
                           Skipped Patients (Not Present)
                         </p>
@@ -883,10 +883,10 @@ const VetDashboard = () => {
                               alignItems: 'center'
                             }}>
                               <div>
-                                <h5 style={{ color: 'rgba(255,255,255,0.8)', margin: 0, fontSize: '0.9rem' }}>
+                                <h5 style={{ color: 'rgba(0,0,0,0.8)', margin: 0, fontSize: '0.9rem' }}>
                                   {appt.pet_detail?.name || appt.livestock_detail?.name} {appt.pet_detail?.species || appt.livestock_detail?.species ? `(${appt.pet_detail?.species || appt.livestock_detail?.species})` : ''}
                                 </h5>
-                                <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', margin: 0 }}>
+                                <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.75rem', margin: 0 }}>
                                   Owner: {appt.owner_name}
                                 </p>
                               </div>
@@ -927,7 +927,7 @@ const VetDashboard = () => {
                   {appointments.filter(a => a.status === 'Completed').slice(0, 5).map(appt => (
                     <div key={appt.id} style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flex: 1 }}>
                       <span style={{ color: '#fff' }}>{appt.pet_detail?.name || appt.livestock_detail?.name}{appt.pet_detail?.species || appt.livestock_detail?.species ? ` (${appt.pet_detail?.species || appt.livestock_detail?.species})` : ''}</span>
-                      <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem' }}>• {new Date(appt.date).toLocaleDateString()}</span>
+                      <span style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.85rem' }}>• {new Date(appt.date).toLocaleDateString()}</span>
                     </div>
                   ))}
                 </div>
@@ -965,7 +965,7 @@ const VetDashboard = () => {
                   <h3 style={{ color: '#fff', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <Calendar size={18} color="#4ade80" /> Fixed Consultation Slots
                   </h3>
-                  <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem', marginBottom: '1.5rem' }}>
+                  <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.8rem', marginBottom: '1.5rem' }}>
                     You have 3 daily fixed consultation slots. Citizens can book appointments up to the set capacity. These slots automatically apply to future days and are suspended on marked holidays.
                   </p>
 
@@ -973,7 +973,7 @@ const VetDashboard = () => {
                     {slots.slice(0, 3).map((s, idx) => {
                       const isEditing = editingSlotId === s.id;
                       return (
-                        <div key={s.id} style={{ padding: '1.25rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12 }}>
+                        <div key={s.id} style={{ padding: '1.25rem', background: 'rgba(0,0,0,0.02)', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 12 }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                             <span style={{ color: '#4ade80', fontWeight: 'bold', fontSize: '0.9rem' }}>Slot {idx + 1}</span>
                             {!isEditing && (
@@ -990,32 +990,32 @@ const VetDashboard = () => {
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                               <div style={{ display: 'flex', gap: '0.75rem' }}>
                                 <div style={{ flex: 1 }}>
-                                  <label style={{ display: 'block', color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem', marginBottom: '0.2rem' }}>Start Time</label>
+                                  <label style={{ display: 'block', color: 'rgba(0,0,0,0.5)', fontSize: '0.7rem', marginBottom: '0.2rem' }}>Start Time</label>
                                   <input
                                     type="time"
                                     value={editingSlotData.start_time}
                                     onChange={e => setEditingSlotData({ ...editingSlotData, start_time: e.target.value })}
-                                    style={{ width: '100%', padding: '0.5rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.8rem' }}
+                                    style={{ width: '100%', padding: '0.5rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(0,0,0,0.15)', color: '#fff', fontSize: '0.8rem' }}
                                   />
                                 </div>
                                 <div style={{ flex: 1 }}>
-                                  <label style={{ display: 'block', color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem', marginBottom: '0.2rem' }}>End Time</label>
+                                  <label style={{ display: 'block', color: 'rgba(0,0,0,0.5)', fontSize: '0.7rem', marginBottom: '0.2rem' }}>End Time</label>
                                   <input
                                     type="time"
                                     value={editingSlotData.end_time}
                                     onChange={e => setEditingSlotData({ ...editingSlotData, end_time: e.target.value })}
-                                    style={{ width: '100%', padding: '0.5rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.8rem' }}
+                                    style={{ width: '100%', padding: '0.5rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(0,0,0,0.15)', color: '#fff', fontSize: '0.8rem' }}
                                   />
                                 </div>
                               </div>
                               <div>
-                                <label style={{ display: 'block', color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem', marginBottom: '0.2rem' }}>Max Patients Count</label>
+                                <label style={{ display: 'block', color: 'rgba(0,0,0,0.5)', fontSize: '0.7rem', marginBottom: '0.2rem' }}>Max Patients Count</label>
                                 <input
                                   type="number"
                                   min="1"
                                   value={editingSlotData.max_appointments}
                                   onChange={e => setEditingSlotData({ ...editingSlotData, max_appointments: parseInt(e.target.value) || 10 })}
-                                  style={{ width: '100%', padding: '0.5rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.8rem' }}
+                                  style={{ width: '100%', padding: '0.5rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(0,0,0,0.15)', color: '#fff', fontSize: '0.8rem' }}
                                 />
                               </div>
                               <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
@@ -1027,7 +1027,7 @@ const VetDashboard = () => {
                                 </button>
                                 <button
                                   onClick={() => setEditingSlotId(null)}
-                                  style={{ flex: 1, padding: '0.5rem', borderRadius: 6, background: 'rgba(255,255,255,0.1)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '0.8rem' }}
+                                  style={{ flex: 1, padding: '0.5rem', borderRadius: 6, background: 'rgba(0,0,0,0.1)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '0.8rem' }}
                                 >
                                   Cancel
                                 </button>
@@ -1039,12 +1039,12 @@ const VetDashboard = () => {
                                 <p style={{ color: '#fff', margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>
                                   {s.start_time.substring(0, 5)} - {s.end_time.substring(0, 5)}
                                 </p>
-                                <p style={{ color: 'rgba(255,255,255,0.4)', margin: '0.2rem 0 0 0', fontSize: '0.8rem' }}>
+                                <p style={{ color: 'rgba(0,0,0,0.4)', margin: '0.2rem 0 0 0', fontSize: '0.8rem' }}>
                                   Patients Capacity: <strong style={{ color: '#22d3ee' }}>{s.max_appointments}</strong>
                                 </p>
                               </div>
-                              <div style={{ padding: '0.5rem 0.85rem', borderRadius: 8, background: s.is_active ? 'rgba(74,222,128,0.1)' : 'rgba(255,255,255,0.05)', border: s.is_active ? '1px solid rgba(74,222,128,0.2)' : '1px solid rgba(255,255,255,0.1)' }}>
-                                <span style={{ fontSize: '0.75rem', color: s.is_active ? '#4ade80' : 'rgba(255,255,255,0.4)', fontWeight: 600 }}>
+                              <div style={{ padding: '0.5rem 0.85rem', borderRadius: 8, background: s.is_active ? 'rgba(74,222,128,0.1)' : 'rgba(0,0,0,0.05)', border: s.is_active ? '1px solid rgba(74,222,128,0.2)' : '1px solid rgba(0,0,0,0.1)' }}>
+                                <span style={{ fontSize: '0.75rem', color: s.is_active ? '#4ade80' : 'rgba(0,0,0,0.4)', fontWeight: 600 }}>
                                   {s.is_active ? 'ACTIVE' : 'INACTIVE'}
                                 </span>
                               </div>
@@ -1063,23 +1063,23 @@ const VetDashboard = () => {
                   </h3>
                   <form onSubmit={handleCreateHoliday} style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
                     <div>
-                      <label style={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', marginBottom: '0.3rem' }}>Select Date</label>
+                      <label style={{ display: 'block', color: 'rgba(0,0,0,0.6)', fontSize: '0.8rem', marginBottom: '0.3rem' }}>Select Date</label>
                       <input 
                         type="date" 
                         required 
                         value={newHoliday.date} 
                         onChange={e => setNewHoliday({ ...newHoliday, date: e.target.value })}
-                        style={{ width: '100%', padding: '0.6rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', outline: 'none' }}
+                        style={{ width: '100%', padding: '0.6rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff', outline: 'none' }}
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', marginBottom: '0.3rem' }}>Holiday Details / Reason</label>
+                      <label style={{ display: 'block', color: 'rgba(0,0,0,0.6)', fontSize: '0.8rem', marginBottom: '0.3rem' }}>Holiday Details / Reason</label>
                       <input 
                         type="text" 
                         placeholder="e.g. Annual Leave, Conference, Sick Day..."
                         value={newHoliday.description} 
                         onChange={e => setNewHoliday({ ...newHoliday, description: e.target.value })}
-                        style={{ width: '100%', padding: '0.6rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', outline: 'none' }}
+                        style={{ width: '100%', padding: '0.6rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff', outline: 'none' }}
                       />
                     </div>
                     <button 
@@ -1090,10 +1090,10 @@ const VetDashboard = () => {
                     </button>
                   </form>
 
-                  <h3 style={{ color: '#fff', marginBottom: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1.5rem' }}>Holidays Schedule</h3>
+                  <h3 style={{ color: '#fff', marginBottom: '1rem', borderTop: '1px solid rgba(0,0,0,0.1)', paddingTop: '1.5rem' }}>Holidays Schedule</h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxHeight: '400px', overflowY: 'auto' }}>
                     {sortedMonths.length === 0 ? (
-                      <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>No holidays marked.</p>
+                      <p style={{ color: 'rgba(0,0,0,0.3)', fontSize: '0.85rem' }}>No holidays marked.</p>
                     ) : (
                       sortedMonths.map(monthYear => (
                         <div key={monthYear}>
@@ -1107,20 +1107,20 @@ const VetDashboard = () => {
                               const dayOfWeek = hd.dateObj.toLocaleDateString('en-US', { weekday: 'short' });
 
                               return (
-                                <div key={hd.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', padding: '0.75rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: 8 }}>
+                                <div key={hd.id} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', padding: '0.75rem', background: 'rgba(0,0,0,0.02)', border: '1px solid rgba(0,0,0,0.05)', borderRadius: 8 }}>
                                   {isEditing ? (
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                                       <input
                                         type="date"
                                         value={editingHolidayData.date}
                                         onChange={e => setEditingHolidayData({ ...editingHolidayData, date: e.target.value })}
-                                        style={{ width: '100%', padding: '0.4rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.8rem' }}
+                                        style={{ width: '100%', padding: '0.4rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(0,0,0,0.15)', color: '#fff', fontSize: '0.8rem' }}
                                       />
                                       <input
                                         type="text"
                                         value={editingHolidayData.description}
                                         onChange={e => setEditingHolidayData({ ...editingHolidayData, description: e.target.value })}
-                                        style={{ width: '100%', padding: '0.4rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.8rem' }}
+                                        style={{ width: '100%', padding: '0.4rem', borderRadius: 6, background: '#0f172a', border: '1px solid rgba(0,0,0,0.15)', color: '#fff', fontSize: '0.8rem' }}
                                       />
                                       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
                                         <button
@@ -1131,7 +1131,7 @@ const VetDashboard = () => {
                                         </button>
                                         <button
                                           onClick={() => setEditingHolidayId(null)}
-                                          style={{ flex: 1, padding: '0.4rem', borderRadius: 6, background: 'rgba(255,255,255,0.1)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '0.75rem' }}
+                                          style={{ flex: 1, padding: '0.4rem', borderRadius: 6, background: 'rgba(0,0,0,0.1)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '0.75rem' }}
                                         >
                                           Cancel
                                         </button>
@@ -1156,7 +1156,7 @@ const VetDashboard = () => {
                                           <p style={{ color: '#fff', margin: 0, fontSize: '0.85rem', fontWeight: 600 }}>
                                             {hd.description || 'Holiday / Leave'}
                                           </p>
-                                          <p style={{ color: 'rgba(255,255,255,0.4)', margin: 0, fontSize: '0.75rem' }}>
+                                          <p style={{ color: 'rgba(0,0,0,0.4)', margin: 0, fontSize: '0.75rem' }}>
                                             {hd.date}
                                           </p>
                                         </div>
@@ -1196,7 +1196,7 @@ const VetDashboard = () => {
         <div className="glass-panel" style={{ padding: '2rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
              <h2 style={{ color: '#fff', margin: 0 }}>Clinical Examination: {(selectedPatient.pet_detail || selectedPatient.livestock_detail)?.name}{(selectedPatient.pet_detail || selectedPatient.livestock_detail)?.species ? ` (${(selectedPatient.pet_detail || selectedPatient.livestock_detail).species})` : ''}</h2>
-             <button onClick={() => setSelectedPatient(null)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer' }}>
+             <button onClick={() => setSelectedPatient(null)} style={{ background: 'none', border: 'none', color: 'rgba(0,0,0,0.4)', cursor: 'pointer' }}>
                 <X size={24} />
              </button>
           </div>
@@ -1206,38 +1206,38 @@ const VetDashboard = () => {
                <h3 style={{ color: '#4ade80', fontSize: '1rem', marginBottom: '1rem' }}>Clinical Record Editor</h3>
                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                   <div>
-                    <label style={{ display: 'block', color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Weight (kg)</label>
+                    <label style={{ display: 'block', color: 'rgba(0,0,0,0.4)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Weight (kg)</label>
                     <input 
                       type="number" 
                       value={consultationData.vital_signs.weight}
                       onChange={(e) => setConsultationData({...consultationData, vital_signs: {...consultationData.vital_signs, weight: e.target.value}})}
-                      style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff' }} 
+                      style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff' }} 
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Temp (°C)</label>
+                    <label style={{ display: 'block', color: 'rgba(0,0,0,0.4)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Temp (°C)</label>
                     <input 
                       type="number" 
                       value={consultationData.vital_signs.temp}
                       onChange={(e) => setConsultationData({...consultationData, vital_signs: {...consultationData.vital_signs, temp: e.target.value}})}
-                      style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff' }} 
+                      style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff' }} 
                     />
                   </div>
                </div>
-               <label style={{ display: 'block', color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Consultation Notes</label>
+               <label style={{ display: 'block', color: 'rgba(0,0,0,0.4)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Consultation Notes</label>
                <textarea 
                   rows="6"
                   value={consultationData.notes}
                   onChange={(e) => setConsultationData({...consultationData, notes: e.target.value})}
-                  style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', marginBottom: '1.5rem' }}
+                  style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff', marginBottom: '1.5rem' }}
                />
 
                <div style={{ marginBottom: '1.5rem' }}>
-                  <label style={{ display: 'block', color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Diagnosed Health Status *</label>
+                  <label style={{ display: 'block', color: 'rgba(0,0,0,0.4)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Diagnosed Health Status *</label>
                   <select 
                      value={consultationData.health_status}
                      onChange={(e) => setConsultationData({...consultationData, health_status: e.target.value})}
-                     style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', outline: 'none' }}
+                     style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff', outline: 'none' }}
                   >
                      <option value="Healthy">Healthy</option>
                      <option value="Sick">Sick</option>
@@ -1262,16 +1262,16 @@ const VetDashboard = () => {
 
                <h3 style={{ color: '#22d3ee', fontSize: '1rem', marginBottom: '1rem' }}>Diagnostic Media (X-Rays / Reports)</h3>
                <div style={{ 
-                  border: '2px dashed rgba(255,255,255,0.1)', 
+                  border: '2px dashed rgba(0,0,0,0.1)', 
                   borderRadius: 12, 
                   padding: '2rem', 
                   textAlign: 'center',
-                  background: 'rgba(255,255,255,0.02)',
+                  background: 'rgba(0,0,0,0.02)',
                   marginBottom: '2rem'
                }}>
                   <Upload size={32} color="#22d3ee" style={{ margin: '0 auto 1rem' }} />
                   <p style={{ color: '#fff', margin: 0, fontWeight: 600 }}>Click to upload media</p>
-                  <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem' }}>Supports JPG, PNG, DICOM (Max 50MB)</p>
+                  <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.8rem' }}>Supports JPG, PNG, DICOM (Max 50MB)</p>
                   <input type="file" style={{ display: 'none' }} id="file-upload" onChange={(e) => {
                       if(e.target.files && e.target.files[0]) {
                           const file = e.target.files[0];
@@ -1333,7 +1333,7 @@ const VetDashboard = () => {
                  >Sign & Submit Record</button>
                  <button 
                   onClick={() => handleCompleteAppointment(selectedPatient.id)}
-                  style={{ padding: '0.75rem 1.5rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer' }}
+                  style={{ padding: '0.75rem 1.5rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', color: '#fff', border: '1px solid rgba(0,0,0,0.1)', cursor: 'pointer' }}
                  >Mark Visit as Complete</button>
                </div>
             </div>
@@ -1350,16 +1350,16 @@ const VetDashboard = () => {
 
                 {patientHistory?.pet && (
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '1rem', fontSize: '0.85rem' }}>
-                    <div><span style={{ color: 'rgba(255,255,255,0.4)' }}>Species:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.species}</span></div>
-                    {patientHistory.pet.breed && <div><span style={{ color: 'rgba(255,255,255,0.4)' }}>Breed:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.breed}</span></div>}
-                    {patientHistory.pet.livestock_type && <div><span style={{ color: 'rgba(255,255,255,0.4)' }}>Type:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.livestock_type}</span></div>}
-                    {patientHistory.pet.farm_location && <div><span style={{ color: 'rgba(255,255,255,0.4)' }}>Farm Location:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.farm_location}</span></div>}
-                    <div><span style={{ color: 'rgba(255,255,255,0.4)' }}>Gender:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.gender || 'N/A'}</span></div>
-                    <div><span style={{ color: 'rgba(255,255,255,0.4)' }}>DOB:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.dob ? new Date(patientHistory.pet.dob).toLocaleDateString() : 'Unknown'}</span></div>
+                    <div><span style={{ color: 'rgba(0,0,0,0.4)' }}>Species:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.species}</span></div>
+                    {patientHistory.pet.breed && <div><span style={{ color: 'rgba(0,0,0,0.4)' }}>Breed:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.breed}</span></div>}
+                    {patientHistory.pet.livestock_type && <div><span style={{ color: 'rgba(0,0,0,0.4)' }}>Type:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.livestock_type}</span></div>}
+                    {patientHistory.pet.farm_location && <div><span style={{ color: 'rgba(0,0,0,0.4)' }}>Farm Location:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.farm_location}</span></div>}
+                    <div><span style={{ color: 'rgba(0,0,0,0.4)' }}>Gender:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.gender || 'N/A'}</span></div>
+                    <div><span style={{ color: 'rgba(0,0,0,0.4)' }}>DOB:</span> <span style={{ color: '#fff' }}>{patientHistory.pet.dob ? new Date(patientHistory.pet.dob).toLocaleDateString() : 'Unknown'}</span></div>
                   </div>
                 )}
 
-                  <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div style={{ padding: '1rem', background: 'rgba(0,0,0,0.03)', borderRadius: '8px', border: '1px solid rgba(0,0,0,0.05)' }}>
                      <p style={{ color: '#22d3ee', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 0.5rem 0', fontWeight: 600 }}>Owner's Stated Reason for Visit</p>
                      <p style={{ color: '#fff', fontSize: '0.85rem', lineHeight: 1.5, margin: 0 }}>
                         {selectedPatient.reason || 'No specific concerns mentioned.'}
@@ -1392,10 +1392,10 @@ const VetDashboard = () => {
                                     >
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                                             <span style={{ color: '#fff', fontWeight: 600, fontSize: '0.9rem' }}>Dr. {log.vet_name || 'Veterinarian'}</span>
-                                            <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>{new Date(log.date).toLocaleDateString()}</span>
+                                            <span style={{ color: 'rgba(0,0,0,0.5)', fontSize: '0.8rem' }}>{new Date(log.date).toLocaleDateString()}</span>
                                         </div>
                                         {log.vital_signs && (
-                                            <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', margin: '0 0 0.75rem 0' }}>
+                                            <p style={{ color: 'rgba(0,0,0,0.6)', fontSize: '0.8rem', margin: '0 0 0.75rem 0' }}>
                                                 Vitals: {log.vital_signs.weight ? `${log.vital_signs.weight}kg` : ''} {log.vital_signs.temp ? `| ${log.vital_signs.temp}°C` : ''}
                                             </p>
                                         )}
@@ -1408,31 +1408,31 @@ const VetDashboard = () => {
                             </div>
                         ) : (
                             <div className="glass-panel" style={{ padding: '1.5rem', textAlign: 'center' }}>
-                                <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem', margin: 0 }}>No previous clinical records found.</p>
+                                <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.85rem', margin: 0 }}>No previous clinical records found.</p>
                             </div>
                         )}
                     </div>
 
                     {/* Owner Self Reports */}
                     <div>
-                        <h4 style={{ color: '#8b5cf6', fontSize: '0.95rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <h4 style={{ color: '#00bd56', fontSize: '0.95rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <Users size={18} /> Self-Reported Details (Owner)
                         </h4>
                         {patientHistory.self_reports && patientHistory.self_reports.length > 0 ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                                 {patientHistory.self_reports.map(report => (
-                                    <div key={`self-${report.id}`} className="glass-panel" style={{ padding: '1.25rem', borderLeft: '4px solid #8b5cf6' }}>
+                                    <div key={`self-${report.id}`} className="glass-panel" style={{ padding: '1.25rem', borderLeft: '4px solid #00bd56' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                                             <span style={{ color: '#fff', fontWeight: 600, fontSize: '0.9rem' }}>{report.title}</span>
-                                            <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>{new Date(report.date).toLocaleDateString()}</span>
+                                            <span style={{ color: 'rgba(0,0,0,0.5)', fontSize: '0.8rem' }}>{new Date(report.date).toLocaleDateString()}</span>
                                         </div>
-                                        <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.85rem', margin: 0, lineHeight: 1.5 }}>{report.description || 'No description provided.'}</p>
+                                        <p style={{ color: 'rgba(0,0,0,0.8)', fontSize: '0.85rem', margin: 0, lineHeight: 1.5 }}>{report.description || 'No description provided.'}</p>
                                     </div>
                                 ))}
                             </div>
                         ) : (
                             <div className="glass-panel" style={{ padding: '1.5rem', textAlign: 'center' }}>
-                                <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem', margin: 0 }}>No self-reported details found.</p>
+                                <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.85rem', margin: 0 }}>No self-reported details found.</p>
                             </div>
                         )}
                     </div>
@@ -1518,7 +1518,7 @@ const VetDashboard = () => {
             });
 
             return (
-              <div style={{ marginTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '2rem' }}>
+              <div style={{ marginTop: '2rem', borderTop: '1px solid rgba(0,0,0,0.08)', paddingTop: '2rem' }}>
                 <h3 style={{ color: '#818cf8', fontSize: '1.1rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   💉 Injection Schedule
                 </h3>
@@ -1526,22 +1526,22 @@ const VetDashboard = () => {
                 {/* Age + Gender vitals */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', marginBottom: '1.25rem' }}>
                   <div style={{ background: 'rgba(74,222,128,0.06)', border: '1px solid rgba(74,222,128,0.15)', borderRadius: 10, padding: '0.85rem' }}>
-                    <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Calculated Age</div>
+                    <div style={{ fontSize: '0.65rem', color: 'rgba(0,0,0,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Calculated Age</div>
                     <div style={{ fontSize: '1rem', fontWeight: 800, color: '#4ade80', marginTop: '0.2rem' }}>{age.label}</div>
                   </div>
                   <div style={{ background: 'rgba(129,140,248,0.06)', border: '1px solid rgba(129,140,248,0.15)', borderRadius: 10, padding: '0.85rem' }}>
-                    <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Gender</div>
+                    <div style={{ fontSize: '0.65rem', color: 'rgba(0,0,0,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Gender</div>
                     <div style={{ fontSize: '1rem', fontWeight: 800, color: '#818cf8', marginTop: '0.2rem' }}>{activeAnimal.gender || 'N/A'}</div>
                   </div>
                   <div style={{ background: 'rgba(34,211,238,0.06)', border: '1px solid rgba(34,211,238,0.15)', borderRadius: 10, padding: '0.85rem' }}>
-                    <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Visit Date</div>
+                    <div style={{ fontSize: '0.65rem', color: 'rgba(0,0,0,0.4)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Visit Date</div>
                     <div style={{ fontSize: '1rem', fontWeight: 800, color: '#22d3ee', marginTop: '0.2rem' }}>{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
                   </div>
                 </div>
 
                 {/* Injection checkboxes */}
                 {options.length === 0 ? (
-                  <div style={{ padding: '1.25rem', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 12, textAlign: 'center', color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem' }}>
+                  <div style={{ padding: '1.25rem', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 12, textAlign: 'center', color: 'rgba(0,0,0,0.6)', fontSize: '0.85rem' }}>
                     ⚠️ No standard injection blueprint found for <strong>{activeAnimal.species}</strong> at this age. Please consult local veterinary guidelines.
                   </div>
                 ) : (
@@ -1575,22 +1575,22 @@ const VetDashboard = () => {
             </h2>
             
             <div style={{ marginBottom: '1.5rem' }}>
-              <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.85rem', margin: '0 0 0.5rem 0' }}>Date: <span style={{ color: '#fff' }}>{new Date(selectedConsultation.date).toLocaleDateString()}</span></p>
-              <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.85rem', margin: '0 0 0.5rem 0' }}>Attending Vet: <span style={{ color: '#fff' }}>Dr. {selectedConsultation.vet_name || 'Veterinarian'}</span></p>
+              <p style={{ color: 'rgba(0,0,0,0.5)', fontSize: '0.85rem', margin: '0 0 0.5rem 0' }}>Date: <span style={{ color: '#fff' }}>{new Date(selectedConsultation.date).toLocaleDateString()}</span></p>
+              <p style={{ color: 'rgba(0,0,0,0.5)', fontSize: '0.85rem', margin: '0 0 0.5rem 0' }}>Attending Vet: <span style={{ color: '#fff' }}>Dr. {selectedConsultation.vet_name || 'Veterinarian'}</span></p>
             </div>
 
-            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1rem', borderRadius: 8, marginBottom: '1.5rem' }}>
+            <div style={{ background: 'rgba(0,0,0,0.03)', padding: '1rem', borderRadius: 8, marginBottom: '1.5rem' }}>
               <h4 style={{ color: '#fff', margin: '0 0 0.5rem 0', fontSize: '0.9rem' }}>Vital Signs</h4>
-              <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem', margin: 0 }}>
+              <p style={{ color: 'rgba(0,0,0,0.7)', fontSize: '0.85rem', margin: 0 }}>
                 {selectedConsultation.vital_signs ? 
                   `Weight: ${selectedConsultation.vital_signs.weight || 'N/A'}kg | Temp: ${selectedConsultation.vital_signs.temp || 'N/A'}°C` 
                   : 'No vitals recorded.'}
               </p>
             </div>
 
-            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1rem', borderRadius: 8, marginBottom: '1.5rem' }}>
+            <div style={{ background: 'rgba(0,0,0,0.03)', padding: '1rem', borderRadius: 8, marginBottom: '1.5rem' }}>
               <h4 style={{ color: '#fff', margin: '0 0 0.5rem 0', fontSize: '0.9rem' }}>Consultation Notes</h4>
-              <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.9rem', lineHeight: 1.5, margin: 0, whiteSpace: 'pre-wrap' }}>
+              <p style={{ color: 'rgba(0,0,0,0.8)', fontSize: '0.9rem', lineHeight: 1.5, margin: 0, whiteSpace: 'pre-wrap' }}>
                 {selectedConsultation.consultation_notes || 'No notes provided.'}
               </p>
             </div>
@@ -1607,13 +1607,13 @@ const VetDashboard = () => {
                 <ImageIcon size={18} color="#22d3ee" /> Diagnostic Media
               </h4>
               {selectedConsultation.media_url ? (
-                <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)' }}>
+                <div style={{ borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.1)' }}>
                   <img src={selectedConsultation.media_url} alt="Diagnostic Media" style={{ width: '100%', display: 'block' }} />
                 </div>
               ) : (
-                <div style={{ padding: '2rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: 8, border: '1px dashed rgba(255,255,255,0.1)' }}>
-                  <ImageIcon size={32} color="rgba(255,255,255,0.2)" style={{ margin: '0 auto 0.5rem' }} />
-                  <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem', margin: 0 }}>No diagnostic images available for this consultation.</p>
+                <div style={{ padding: '2rem', textAlign: 'center', background: 'rgba(0,0,0,0.02)', borderRadius: 8, border: '1px dashed rgba(0,0,0,0.1)' }}>
+                  <ImageIcon size={32} color="rgba(0,0,0,0.2)" style={{ margin: '0 auto 0.5rem' }} />
+                  <p style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.85rem', margin: 0 }}>No diagnostic images available for this consultation.</p>
                 </div>
               )}
             </div>
@@ -1626,12 +1626,12 @@ const VetDashboard = () => {
           <div className="glass-panel" style={{ padding: '2rem', width: '100%', maxWidth: '500px' }}>
              <h2 style={{ color: '#fff', marginTop: 0 }}>Download Completed Visits</h2>
              <div style={{ marginBottom: '1.5rem' }}>
-               <label style={{ color: 'rgba(255,255,255,0.7)', display: 'block', marginBottom: '0.5rem' }}>Select Date</label>
+               <label style={{ color: 'rgba(0,0,0,0.7)', display: 'block', marginBottom: '0.5rem' }}>Select Date</label>
                <input 
                  type="date" 
                  value={downloadDate} 
                  onChange={(e) => setDownloadDate(e.target.value)}
-                 style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', colorScheme: 'dark' }}
+                 style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.1)', color: '#fff', colorScheme: 'dark' }}
                />
              </div>
              
@@ -1640,13 +1640,13 @@ const VetDashboard = () => {
                  <h4 style={{ color: '#22d3ee', margin: '0 0 1rem 0' }}>Visits on {downloadDate}:</h4>
                  {appointments.filter(a => a.status === 'Completed' && new Date(a.date).toISOString().split('T')[0] === downloadDate).length > 0 ? (
                    appointments.filter(a => a.status === 'Completed' && new Date(a.date).toISOString().split('T')[0] === downloadDate).map(appt => (
-                     <div key={appt.id} style={{ background: 'rgba(255,255,255,0.02)', padding: '0.75rem', borderRadius: 8, marginBottom: '0.5rem' }}>
+                     <div key={appt.id} style={{ background: 'rgba(0,0,0,0.02)', padding: '0.75rem', borderRadius: 8, marginBottom: '0.5rem' }}>
                        <div style={{ color: '#fff', fontWeight: 600 }}>{appt.pet_detail?.name} {appt.pet_detail?.species ? `(${appt.pet_detail.species})` : ''}</div>
-                       <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem', marginTop: '0.25rem' }}>Owner: {appt.owner_name} | Time: {formatApptTime(appt)}</div>
+                       <div style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.8rem', marginTop: '0.25rem' }}>Owner: {appt.owner_name} | Time: {formatApptTime(appt)}</div>
                      </div>
                    ))
                  ) : (
-                   <p style={{ color: 'rgba(255,255,255,0.4)' }}>No completed visits found for this date.</p>
+                   <p style={{ color: 'rgba(0,0,0,0.4)' }}>No completed visits found for this date.</p>
                  )}
                </div>
              )}
@@ -1657,7 +1657,7 @@ const VetDashboard = () => {
                     setShowDownloadModal(false);
                     setDownloadDate('');
                   }}
-                  style={{ padding: '0.75rem 1.5rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer' }}
+                  style={{ padding: '0.75rem 1.5rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', color: '#fff', border: '1px solid rgba(0,0,0,0.1)', cursor: 'pointer' }}
                 >Cancel</button>
                 <button 
                   onClick={() => {

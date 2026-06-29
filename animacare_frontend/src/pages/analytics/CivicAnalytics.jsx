@@ -72,7 +72,7 @@ const CivicAnalytics = () => {
     },
     scales: {
       x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-      y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(0,0,0,0.05)' } }
     }
   };
 

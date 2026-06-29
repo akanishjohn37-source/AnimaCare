@@ -528,7 +528,7 @@ const Register = () => {
           <h3 style={{ color: '#fff', fontSize: '1.25rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Building2 size={20} color="#22d3ee" /> Farm Locations (Optional)
           </h3>
-          <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
+          <p style={{ color: 'rgba(0,0,0,0.6)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
             If you own livestock, register your farm locations below. You can select these locations from a dropdown when adding livestock passports.
           </p>
 
@@ -590,7 +590,7 @@ const Register = () => {
 
           {farmLocations.length > 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem' }}>Registered Locations ({farmLocations.length})</label>
+              <label style={{ display: 'block', color: 'rgba(0,0,0,0.4)', fontSize: '0.75rem' }}>Registered Locations ({farmLocations.length})</label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                 {farmLocations.map((loc, idx) => (
                   <div
@@ -631,7 +631,7 @@ const Register = () => {
               </div>
             </div>
           ) : (
-            <div style={{ padding: '1.5rem', borderRadius: '8px', background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.1)', textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
+            <div style={{ padding: '1.5rem', borderRadius: '8px', background: 'rgba(0,0,0,0.02)', border: '1px dashed rgba(0,0,0,0.1)', textAlign: 'center', color: 'rgba(0,0,0,0.4)', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
               No farm locations added yet. You can still register without them and manage them later.
             </div>
           )}
@@ -921,7 +921,7 @@ const Register = () => {
             <label style={{ color: '#c4b5fd', fontSize: '0.95rem', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 'bold' }}>
               <Building2 size={18} /> LSGD Kerala (Sanchaya/Sevana) Department Code Verification
             </label>
-            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem', marginBottom: '1rem' }}>
+            <p style={{ color: 'rgba(0,0,0,0.5)', fontSize: '0.8rem', marginBottom: '1rem' }}>
               Verify your local body municipal authority registration code under LSGD Kerala guidelines.
             </p>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
