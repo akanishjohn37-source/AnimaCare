@@ -1,0 +1,602 @@
+[
+    {
+        "taxon": "wild",
+        "breed": "Elefante Train"
+    },
+    {
+        "taxon": "other",
+        "breed": "Farfalla Train"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Mucca Train"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Pecora Train"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Scoiattolo Train"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 5"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 6"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 7"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 8"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 9"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 10"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 11"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 12"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 13"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 14"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 15"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 16"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 17"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 18"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 19"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 20"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 21"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 22"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 23"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 24"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 25"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 26"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 27"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 28"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 29"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 30"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 31"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 32"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 33"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 34"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 35"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 36"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 37"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 38"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 39"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 40"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 41"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 42"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 43"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 44"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 45"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 46"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 47"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 48"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 49"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 50"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 51"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 52"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 53"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 54"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 55"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 56"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 57"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 58"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 59"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 60"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 61"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 62"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 63"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 64"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 65"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 66"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 67"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 68"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 69"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 70"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 71"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 72"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 73"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 74"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 75"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 76"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 77"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 78"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 79"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 80"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 81"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 82"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 83"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 84"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 85"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 86"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 87"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 88"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 89"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 90"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 91"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 92"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 93"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 94"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 95"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 96"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 97"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 98"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 99"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 100"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 101"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 102"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 103"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 104"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 105"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 106"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 107"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 108"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 109"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 110"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 111"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 112"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 113"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 114"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 115"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 116"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 117"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 118"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 119"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 120"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 121"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 122"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 123"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 124"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 125"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 126"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 127"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 128"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 129"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 130"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 131"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 132"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 133"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 134"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 135"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 136"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 137"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 138"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 139"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 140"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 141"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 142"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 143"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 144"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Elefante Train Var 145"
+    },
+    {
+        "taxon": "other",
+        "breed": "Exotic Farfalla Train Var 146"
+    },
+    {
+        "taxon": "cattle",
+        "breed": "Exotic Mucca Train Var 147"
+    },
+    {
+        "taxon": "goat",
+        "breed": "Exotic Pecora Train Var 148"
+    },
+    {
+        "taxon": "wild",
+        "breed": "Exotic Scoiattolo Train Var 149"
+    }
+]

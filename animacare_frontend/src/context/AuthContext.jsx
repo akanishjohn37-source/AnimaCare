@@ -127,14 +127,19 @@ export const AuthProvider = ({ children }) => {
 
   const authFetch = useCallback(async (url, opts = {}) => {
     const targetUrl = url.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000/, API_BASE_URL);
-    const makeRequest = (currentAuthToken) => fetch(targetUrl, {
-      ...opts,
-      headers: {
-        'Content-Type': 'application/json',
+    const makeRequest = (currentAuthToken) => {
+      const headers = {
         ...(currentAuthToken ? { Authorization: `Bearer ${currentAuthToken}` } : {}),
         ...(opts.headers || {}),
-      },
-    });
+      };
+      if (!(opts.body instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+      }
+      return fetch(targetUrl, {
+        ...opts,
+        headers,
+      });
+    };
 
     let res = await makeRequest(token);
     if (res.status === 401) {

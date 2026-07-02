@@ -23,6 +23,40 @@ class ConsultationLog(models.Model):
                 self.livestock.health_status = self.health_status
                 self.livestock.save(update_fields=['health_status'])
 
+        if self.zoonotic_disease_flag:
+            from apps.citizens.models import SOSAlert
+            owner = self.pet.owner if self.pet else (self.livestock.owner if self.livestock else None)
+            zone = owner.zone if owner else ''
+            if not zone and self.attending_vet:
+                zone = self.attending_vet.zone
+            if not zone:
+                zone = 'Kollam Corporation'
+            
+            coord_mapping = {
+                'Thiruvananthapuram Corporation': '8.5241,76.9366',
+                'Kollam Corporation': '8.8932,76.6141',
+                'Kochi Municipal Corporation': '9.9312,76.2673',
+                'Thrissur Corporation': '10.5276,76.2144',
+                'Kozhikode Corporation': '11.2588,75.7804',
+                'Kannur Corporation': '11.8745,75.3704',
+            }
+            location_coords = coord_mapping.get(zone, '8.8932,76.6141')
+            
+            description = f"Clinical Report: {self.zoonotic_disease_flag}"
+            if not SOSAlert.objects.filter(
+                reporter=self.attending_vet or owner,
+                alert_type='disease_report',
+                animal_description=description
+            ).exists():
+                SOSAlert.objects.create(
+                    reporter=self.attending_vet or owner,
+                    alert_type='disease_report',
+                    animal_description=description,
+                    location=location_coords,
+                    municipality=zone,
+                    status='Pending'
+                )
+
     def __str__(self):
         name = self.pet.name if self.pet else (self.livestock.name if self.livestock else "Unknown")
         return f"Consultation for {name} on {self.date}"
@@ -146,6 +180,48 @@ class SelfReportedRecord(models.Model):
     date = models.DateField()
     description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        text_to_check = f"{self.title or ''} {self.description or ''}".lower()
+        keywords = ['rabies', 'canine parvovirus', 'avian flu', 'h5n1', 'feline leukemia', 'zoonotic']
+        matched_keyword = None
+        for keyword in keywords:
+            if keyword in text_to_check:
+                matched_keyword = keyword.title()
+                break
+        
+        if matched_keyword:
+            from apps.citizens.models import SOSAlert
+            owner = self.pet.owner if self.pet else (self.livestock.owner if self.livestock else None)
+            zone = owner.zone if owner else ''
+            if not zone:
+                zone = 'Kollam Corporation'
+            
+            coord_mapping = {
+                'Thiruvananthapuram Corporation': '8.5241,76.9366',
+                'Kollam Corporation': '8.8932,76.6141',
+                'Kochi Municipal Corporation': '9.9312,76.2673',
+                'Thrissur Corporation': '10.5276,76.2144',
+                'Kozhikode Corporation': '11.2588,75.7804',
+                'Kannur Corporation': '11.8745,75.3704',
+            }
+            location_coords = coord_mapping.get(zone, '8.8932,76.6141')
+            
+            description = f"Self-Report: {matched_keyword}"
+            if not SOSAlert.objects.filter(
+                reporter=owner,
+                alert_type='disease_report',
+                animal_description=description
+            ).exists():
+                SOSAlert.objects.create(
+                    reporter=owner,
+                    alert_type='disease_report',
+                    animal_description=description,
+                    location=location_coords,
+                    municipality=zone,
+                    status='Pending'
+                )
 
     def __str__(self):
         name = self.pet.name if self.pet else (self.livestock.name if self.livestock else "Unknown")

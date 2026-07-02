@@ -40,6 +40,8 @@ const compressImage = (file) => {
 
 const PetPassportForm = () => {
   const [avatarPreview, setAvatarPreview] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [initialData, setInitialData] = useState({
     name: '', species: '', breed: '', gender: '', dob: '',
     livestock_type: '', farm_location: ''
@@ -80,6 +82,53 @@ const PetPassportForm = () => {
   }, [id, authFetch, isLivestock]);
 
   // Municipal verification functions removed from pet register page
+  const handleAnalyzePhoto = async (setFieldValue) => {
+    if (!selectedFile) {
+      alert("Please select or upload a photo first before analyzing.");
+      return;
+    }
+    setIsAnalyzing(true);
+    try {
+      const formData = new FormData();
+      formData.append('image', selectedFile);
+      const res = await authFetch(`http://localhost:8000/api/citizens/analyze-photo/?scope=${isLivestock ? 'livestock' : 'pet'}`, {
+        method: 'POST',
+        body: formData
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const taxonRaw = data.taxon ? data.taxon.toLowerCase() : '';
+        const predictedBreed = data.breed || '';
+
+        if (!isLivestock) {
+          // Pet mapping
+          let speciesVal = 'Other';
+          if (taxonRaw === 'dog') speciesVal = 'Dog';
+          else if (taxonRaw === 'cat') speciesVal = 'Cat';
+          else if (taxonRaw === 'bird') speciesVal = 'Bird';
+          
+          setFieldValue('species', speciesVal);
+          setFieldValue('breed', predictedBreed);
+        } else {
+          // Livestock mapping
+          let speciesVal = 'Other';
+          if (taxonRaw === 'cattle') speciesVal = 'Bovine';
+          else if (taxonRaw === 'goat') speciesVal = 'Goat';
+          else if (taxonRaw === 'bird') speciesVal = 'Poultry';
+          
+          setFieldValue('species', speciesVal);
+          setFieldValue('livestock_type', predictedBreed);
+        }
+      } else {
+        alert("Photo analysis failed. Model returned error.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error analyzing photo: " + err.message);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   if (isFetching) return <div style={{ color: 'white', padding: '3rem', textAlign: 'center' }}>Loading Data...</div>;
 
@@ -139,7 +188,7 @@ const PetPassportForm = () => {
           <Form className="passport-form">
             {status && status.error && <div style={{ color: '#ef4444', textAlign: 'center', marginBottom: '1rem', background: 'rgba(239,68,68,0.1)', padding: '0.5rem', borderRadius: '8px' }}>{status.error}</div>}
 
-            <div className="avatar-upload">
+            <div className="avatar-upload" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <label htmlFor="pet-avatar" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <div className="avatar-preview" style={{ overflow: 'hidden' }}>
                   {avatarPreview ? <img src={avatarPreview} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Camera size={32} />}
@@ -152,12 +201,62 @@ const PetPassportForm = () => {
                   const file = event.currentTarget.files[0];
                   if (file) {
                     if (file.size > 5 * 1024 * 1024) { alert("File too large!"); return; }
+                    setSelectedFile(file);
                     const compressedBase64 = await compressImage(file);
                     setFieldValue('avatar', compressedBase64);
                     setAvatarPreview(compressedBase64);
                   }
                 }}
               />
+              {selectedFile && (
+                <>
+                  <style>{`
+                    @keyframes spin {
+                      0% { transform: rotate(0deg); }
+                      100% { transform: rotate(360deg); }
+                    }
+                  `}</style>
+                  <button
+                    type="button"
+                    onClick={() => handleAnalyzePhoto(setFieldValue)}
+                    disabled={isAnalyzing}
+                    className="analyze-btn"
+                    style={{
+                      marginTop: '0.75rem',
+                      background: isAnalyzing ? '#94a3b8' : '#10b981',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '0.5rem 1rem',
+                      borderRadius: '4px',
+                      fontSize: '0.85rem',
+                      fontWeight: '600',
+                      cursor: isAnalyzing ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                      transition: 'background-color 0.2s'
+                    }}
+                  >
+                    {isAnalyzing ? (
+                      <>
+                        <span className="spinner" style={{
+                          display: 'inline-block',
+                          width: '12px',
+                          height: '12px',
+                          border: '2px solid rgba(255,255,255,0.3)',
+                          borderTopColor: '#fff',
+                          borderRadius: '50%',
+                          animation: 'spin 1s linear infinite'
+                        }}></span>
+                        Analyzing Photo...
+                      </>
+                    ) : (
+                      "🔬 Analyze Photo"
+                    )}
+                  </button>
+                </>
+              )}
             </div>
 
             <div className="form-grid">

@@ -71,6 +71,8 @@ export default function ShelterDashboard() {
       name: '', species: 'Dog', breed: '', age_y: '', age_m: '', age_d: '', medical_triage_status: 'Injured', media_url: '',
       price: '0', is_available: false, listing_type: 'Adopt', kennel_zone_id: 'Zone Alpha-1'
    });
+   const [intakeFile, setIntakeFile] = useState(null);
+   const [isAnalyzingIntake, setIsAnalyzingIntake] = useState(false);
 
    // Real-time Notification State
    const [newAlertNotification, setNewAlertNotification] = useState(null);
@@ -419,16 +421,50 @@ export default function ShelterDashboard() {
       finally { setIsProcessingRescue(false); }
    };
 
-   const handleIntakeFileChange = (e) => {
-      if (e.target.files && e.target.files[0]) {
-         const file = e.target.files[0];
-         const reader = new FileReader();
-         reader.onloadend = () => {
-            setIntakeForm({ ...intakeForm, media_url: reader.result });
-         };
-         reader.readAsDataURL(file);
-      }
-   };
+    const handleIntakeFileChange = (e) => {
+       if (e.target.files && e.target.files[0]) {
+          const file = e.target.files[0];
+          setIntakeFile(file);
+          const reader = new FileReader();
+          reader.onloadend = () => {
+             setIntakeForm({ ...intakeForm, media_url: reader.result });
+          };
+          reader.readAsDataURL(file);
+       }
+    };
+
+    const handleAnalyzeIntakePhoto = async () => {
+       if (!intakeFile) {
+          alert("Please upload a photo first before scanning.");
+          return;
+       }
+       setIsAnalyzingIntake(true);
+       try {
+          const formData = new FormData();
+          formData.append('image', intakeFile);
+          const res = await authFetch('http://localhost:8000/api/citizens/analyze-photo/?scope=all', {
+             method: 'POST',
+             body: formData
+          });
+          if (res.ok) {
+             const data = await res.json();
+             const predictedSpecies = data.taxon ? (data.taxon.charAt(0).toUpperCase() + data.taxon.slice(1).toLowerCase()) : 'Dog';
+             const predictedBreed = data.breed || '';
+             setIntakeForm(prev => ({
+                ...prev,
+                species: ['Dog', 'Cat', 'Bird', 'Other'].includes(predictedSpecies) ? predictedSpecies : 'Other',
+                breed: predictedBreed
+             }));
+          } else {
+             alert("Scan failed. Model returned error.");
+          }
+       } catch (err) {
+          console.error(err);
+          alert("Error scanning photo: " + err.message);
+       } finally {
+          setIsAnalyzingIntake(false);
+       }
+    };
 
    const openDirections = (alert) => {
       const url = `https://www.google.com/maps/dir/?api=1&destination=${alert.lat},${alert.lng}&travelmode=driving`;
@@ -785,7 +821,7 @@ export default function ShelterDashboard() {
 
                         <div className="flex flex-col gap-4">
                            <label className="text-[10px] text-neutral-500 uppercase font-black ml-1">Photography</label>
-                           <div onClick={() => document.getElementById('intake-photo').click()} className="flex-1 bg-neutral-800 border-2 border-dashed border-neutral-700 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-emerald-500/50 transition-all overflow-hidden relative">
+                           <div onClick={() => document.getElementById('intake-photo').click()} className="flex-1 bg-neutral-800 border-2 border-dashed border-neutral-700 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-emerald-500/50 transition-all overflow-hidden relative" style={{ minHeight: '120px' }}>
                               {intakeForm.media_url ? (
                                  <img src={intakeForm.media_url} className="w-full h-full object-cover" alt="Preview" />
                               ) : (
@@ -796,6 +832,23 @@ export default function ShelterDashboard() {
                               )}
                               <input type="file" id="intake-photo" hidden onChange={handleIntakeFileChange} accept="image/*" />
                            </div>
+                           {intakeFile && (
+                              <button
+                                 type="button"
+                                 onClick={handleAnalyzeIntakePhoto}
+                                 disabled={isAnalyzingIntake}
+                                 className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2"
+                              >
+                                 {isAnalyzingIntake ? (
+                                    <>
+                                       <Loader2 size={16} className="animate-spin" />
+                                       Scanning Photo...
+                                    </>
+                                 ) : (
+                                    "Scan Photo"
+                                 )}
+                              </button>
+                           )}
                         </div>
 
                         <div className="col-span-2 pt-4">

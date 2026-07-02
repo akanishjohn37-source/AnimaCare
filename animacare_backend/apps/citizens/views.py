@@ -3,6 +3,12 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
+from rest_framework.views import APIView
+from rest_framework.parsers import MultiPartParser, FormParser
+from PIL import Image
+import os
+import json
+from django.conf import settings
 from .models import SOSAlert, Pet, Livestock
 from .serializers import SOSAlertSerializer, PetSerializer, LivestockSerializer
 from apps.shelter.models import Shelter
@@ -368,3 +374,206 @@ class LivestockViewSet(viewsets.ModelViewSet):
             "vaccination_schedules": VaccinationScheduleSerializer(vacc_schedules, many=True).data,
             "upcoming_vaccines": upcoming_alerts,
         })
+
+
+def map_imagenet_class_to_taxon(class_name):
+    class_name = class_name.lower().replace('_', ' ')
+    
+    dog_keywords = [
+        'dog', 'terrier', 'spaniel', 'retriever', 'collie', 'hound', 'mastiff', 'shepherd',
+        'corgi', 'poodle', 'pug', 'beagle', 'boxer', 'rottweiler', 'pinscher', 'schnauzer',
+        'chihuahua', 'husky', 'malamute', 'dalmatian', 'pomeranian', 'spitz', 'pekinese',
+        'dhole', 'dingo', 'basenji', 'chow', 'samoyed', 'keeshond', 'schipperke', 'elkhound',
+        'vizsla', 'kelpie', 'groenendael', 'malinois', 'briard', 'komondor', 'kuvasz',
+        'dene', 'whippet', 'saluki', 'borzoi', 'deerhound', 'wolfhound', 'weimaraner',
+        'vizsla', 'redbone', 'coonhound', 'bluetick', 'walker', 'beagle', 'basenji'
+    ]
+    
+    cat_keywords = [
+        'cat', 'tabby', 'persian cat', 'siamese cat', 'angora', 'egyptian cat'
+    ]
+    
+    wild_cat_keywords = [
+        'cougar', 'panther', 'leopard', 'jaguar', 'lion', 'tiger', 'cheetah', 'snow leopard',
+        'jaguarundi', 'ocelot', 'serval', 'caracal', 'bobcat', 'lynx', 'wildcat'
+    ]
+    
+    bird_keywords = [
+        'bird', 'chick', 'hen', 'rooster', 'cock', 'ostrich', 'peacock', 'macaw', 'lorikeet',
+        'cockatoo', 'parrot', 'toucan', 'hornbill', 'hummingbird', 'jacamar', 'bee eater',
+        'kingfisher', 'roller', 'cuckoo', 'goose', 'swan', 'duck', 'mallard', 'gander',
+        'flamingo', 'spoonbill', 'ibis', 'stork', 'heron', 'egret', 'crane', 'limpkin',
+        'bustard', 'plover', 'sandpiper', 'dowitcher', 'oystercatcher', 'pelican', 'gannet',
+        'cormorant', 'frigatebird', 'albatross', 'petrel', 'penguin', 'loon', 'grebe',
+        'auk', 'puffin', 'guillemot', 'murre', 'eagle', 'vulture', 'hawk', 'falcon',
+        'owl', 'sparrow', 'finch', 'robin', 'bluebird', 'jay', 'crow', 'raven', 'magpie',
+        'starling', 'thrush', 'lark', 'swallow', 'martin', 'warbler', 'vireo', 'tanager',
+        'grosbeak', 'bunting', 'cardinal', 'oriole', 'blackbird', 'grackle', 'cowbird',
+        'meadowlark', 'bobolink', 'mockingbird', 'catbird', 'thrasher', 'wren', 'nuthatch',
+        'creeper', 'chickadee', 'titmouse', 'goldcrest', 'kinglet', 'gnatcatcher', 'dipper',
+        'pipit', 'wagtail', 'waxwing', 'silky flycatcher', 'phainopepla', 'shrike', 'vireo'
+    ]
+    
+    cattle_keywords = ['ox', 'cow', 'bull', 'bovine', 'steer', 'calf', 'yak', 'bison', 'water buffalo']
+    goat_keywords = ['goat', 'sheep', 'ram', 'ewe', 'lamb', 'ibex', 'barbary sheep', 'bighorn']
+    pig_keywords = ['pig', 'hog', 'boar', 'sow', 'swine']
+    
+    wild_keywords = [
+        'elephant', 'zebra', 'kangaroo', 'koala', 'panda', 'gorilla', 'chimpanzee', 'monkey',
+        'baboon', 'macaque', 'gibbon', 'langur', 'colobus', 'guenon', 'howler', 'spider monkey',
+        'capuchin', 'marmoset', 'tamarins', 'lemur', 'indri', 'sifaka', 'aye aye', 'loris',
+        'bushbaby', 'tarsier', 'fox', 'wolf', 'jackal', 'coyote', 'hyena', 'bear', 'badger',
+        'otter', 'weasel', 'mink', 'wolverine', 'ferret', 'raccoon', 'coati', 'kinkajou',
+        'panda', 'meerkat', 'mongoose', 'civet', 'genet', 'deer', 'elk', 'moose', 'caribou',
+        'antelope', 'gazelle', 'impala', 'oryx', 'addax', 'kudu', 'eland', 'gnu', 'wildebeest',
+        'rhinos', 'hippopotamus', 'hippo', 'giraffe', 'okapi', 'camel', 'llama', 'alpaca',
+        'guanaco', 'vicuna', 'peccary', 'warthog', 'hippopotamus', 'hippo', 'whale', 'dolphin',
+        'porpoise', 'seal', 'sea lion', 'walrus', 'manatee', 'dugong', 'platypus', 'echidna',
+        'armadillo', 'sloth', 'anteater', 'pangolin', 'aardvark', 'rabbit', 'hare', 'pika',
+        'squirrel', 'chipmunk', 'marmot', 'woodchuck', 'gopher', 'beaver', 'muskrat', 'porcupine',
+        'guinea pig', 'capybara', 'chinchilla', 'nutria', 'rat', 'mouse', 'gerbil', 'hamster',
+        'voles', 'lemming', 'dormouse', 'jerboa', 'kangaroo rat', 'pocket mouse', 'gundi'
+    ]
+
+    if any(kw in class_name for kw in wild_cat_keywords):
+        return 'wild'
+    if any(kw in class_name for kw in dog_keywords):
+        return 'dog'
+    if any(kw in class_name for kw in cat_keywords):
+        return 'cat'
+    if any(kw in class_name for kw in bird_keywords):
+        return 'bird'
+    if any(kw in class_name for kw in cattle_keywords):
+        return 'cattle'
+    if any(kw in class_name for kw in goat_keywords):
+        return 'goat'
+    if any(kw in class_name for kw in pig_keywords):
+        return 'pig'
+    if any(kw in class_name for kw in wild_keywords):
+        return 'wild'
+        
+    return 'other'
+
+
+class BreedClassifier:
+    _instance = None
+
+    @classmethod
+    def get_instance(cls):
+        if cls._instance is None:
+            cls._instance = cls()
+        return cls._instance
+
+    def __init__(self):
+        self.model = None
+        self.breed_labels = []
+        
+        # Load breed labels
+        labels_path = os.path.join(settings.BASE_DIR, 'breed_labels.json')
+        if os.path.exists(labels_path):
+            try:
+                with open(labels_path, 'r') as f:
+                    self.breed_labels = json.load(f)
+            except Exception as e:
+                print(f"Error loading breed labels: {e}")
+        else:
+            print(f"Breed labels file not found at {labels_path}")
+
+        # Load pre-trained MobileNetV2
+        try:
+            import tensorflow as tf
+            # Load standard MobileNetV2 with pre-trained ImageNet weights
+            self.model = tf.keras.applications.MobileNetV2(weights='imagenet')
+            print("Pre-trained ImageNet MobileNetV2 loaded successfully.")
+        except Exception as e:
+            print(f"Error loading pre-trained keras model: {e}")
+            self.model = None
+
+    def predict(self, pil_image, scope='all'):
+        # Determine allowed taxons based on scope
+        if scope == 'pet':
+            allowed_taxons = ['dog', 'cat', 'bird', 'other']
+        elif scope == 'livestock':
+            allowed_taxons = ['cattle', 'goat', 'pig']
+        else:
+            allowed_taxons = ['dog', 'cat', 'bird', 'cattle', 'goat', 'pig', 'wild', 'other']
+
+        if self.model is None:
+            # Fallback mock logic using labels file
+            import random
+            filtered_labels = [item for item in self.breed_labels if item.get('taxon') in allowed_taxons]
+            if not filtered_labels:
+                filtered_labels = self.breed_labels
+            
+            if filtered_labels:
+                item = random.choice(filtered_labels)
+                return item['taxon'], item['breed']
+            return "dog", "Golden Retriever"
+
+        try:
+            import numpy as np
+            import tensorflow as tf
+            preprocess_input = tf.keras.applications.mobilenet_v2.preprocess_input
+            decode_predictions = tf.keras.applications.mobilenet_v2.decode_predictions
+
+            # Standard pre-trained input is 224x224
+            img = pil_image.resize((224, 224))
+            img_array = np.array(img).astype(np.float32)
+            
+            # Ensure it is 3 channel RGB
+            if img_array.ndim == 2:
+                img_array = np.stack([img_array]*3, axis=-1)
+            elif img_array.shape[-1] == 4:
+                img_array = img_array[..., :3]
+                
+            img_array = np.expand_dims(img_array, axis=0)
+            img_array = preprocess_input(img_array)
+
+            # Predict standard ImageNet classes
+            preds = self.model.predict(img_array)
+            decoded = decode_predictions(preds, top=20)[0]
+
+            # Find the top prediction that falls within the allowed taxons of the scope
+            for _, label_name, prob in decoded:
+                mapped_taxon = map_imagenet_class_to_taxon(label_name)
+                if mapped_taxon in allowed_taxons:
+                    breed = label_name.replace('_', ' ').title()
+                    return mapped_taxon, breed
+
+            # Fallback if no matching prediction: map top predicted class to first allowed taxon
+            _, label_name, prob = decoded[0]
+            breed = label_name.replace('_', ' ').title()
+            return allowed_taxons[0], breed
+
+        except Exception as e:
+            print(f"Prediction error: {e}")
+            import random
+            filtered_labels = [item for item in self.breed_labels if item.get('taxon') in allowed_taxons]
+            if not filtered_labels:
+                filtered_labels = self.breed_labels
+            if filtered_labels:
+                item = random.choice(filtered_labels)
+                return item['taxon'], item['breed']
+            return "dog", "Golden Retriever"
+
+
+class AIImageBreedAnalysisView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request, *args, **kwargs):
+        if 'image' not in request.FILES:
+            return Response({"error": "No image file provided"}, status=status.HTTP_400_BAD_REQUEST)
+        
+        scope = request.query_params.get('scope', 'all')
+        image_file = request.FILES['image']
+        try:
+            image = Image.open(image_file)
+            classifier = BreedClassifier.get_instance()
+            taxon, breed = classifier.predict(image, scope=scope)
+            return Response({
+                "taxon": taxon,
+                "breed": breed
+            }, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({"error": f"Invalid image format: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)

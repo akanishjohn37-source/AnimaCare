@@ -236,22 +236,6 @@ class ConsultationLogViewSet(viewsets.ModelViewSet):
                 message=f"Dr. {self.request.user.username} has added a new consultation log for {name}."
             )
 
-        # Vet clinical public health alert logic
-        if consultation.zoonotic_disease_flag:
-            from apps.citizens.models import SOSAlert
-            # Simulate a location near the center if actual GPS is missing
-            import random
-            lat = str(10.8505 + random.uniform(-0.1, 0.1))
-            lng = str(76.2711 + random.uniform(-0.1, 0.1))
-            
-            SOSAlert.objects.create(
-                reporter=self.request.user,
-                alert_type='disease_report',
-                animal_description=f"Clinical Report: {consultation.zoonotic_disease_flag}",
-                location=f"{lat},{lng}",
-                status='Pending'
-            )
-
 class SelfReportedRecordViewSet(viewsets.ModelViewSet):
     queryset = SelfReportedRecord.objects.all()
     serializer_class = SelfReportedRecordSerializer
