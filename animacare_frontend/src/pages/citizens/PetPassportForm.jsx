@@ -106,6 +106,7 @@ const PetPassportForm = () => {
           if (taxonRaw === 'dog') speciesVal = 'Dog';
           else if (taxonRaw === 'cat') speciesVal = 'Cat';
           else if (taxonRaw === 'bird') speciesVal = 'Bird';
+          else if (taxonRaw === 'pig') speciesVal = 'Pig';
           
           setFieldValue('species', speciesVal);
           setFieldValue('breed', predictedBreed);
@@ -115,6 +116,7 @@ const PetPassportForm = () => {
           if (taxonRaw === 'cattle') speciesVal = 'Bovine';
           else if (taxonRaw === 'goat') speciesVal = 'Goat';
           else if (taxonRaw === 'bird') speciesVal = 'Poultry';
+          else if (taxonRaw === 'pig') speciesVal = 'Pig';
           
           setFieldValue('species', speciesVal);
           setFieldValue('livestock_type', predictedBreed);
@@ -138,7 +140,7 @@ const PetPassportForm = () => {
         <h1 className="page-title gradient-text">{id ? `Update ${isLivestock ? 'Livestock' : 'Pet'} Profile` : `Register ${isLivestock ? 'Livestock' : 'Pet'}`}</h1>
         <p className="page-subtitle">{isLivestock ? 'Manage livestock herds on the network.' : 'Register your pet on the AnimaCare network.'}</p>
       </div>
-
+ 
       <Formik
         enableReinitialize={true}
         initialValues={{ ...initialData, isLivestock }}
@@ -159,12 +161,12 @@ const PetPassportForm = () => {
             }
             if (values.avatar) data.media_url = values.avatar;
             // Municipal registration data moved to Civic Authority verification page
-
+ 
             const baseUrl = isLivestock ? 'http://localhost:8000/api/citizens/livestocks/' : 'http://localhost:8000/api/citizens/pets/';
             const url = id ? `${baseUrl}${id}/` : baseUrl;
-
+ 
             const response = await authFetch(url, { method: id ? 'PATCH' : 'POST', body: JSON.stringify(data) });
-
+ 
             if (!response.ok) {
               const errData = await response.json();
               let errorMsg = `Failed to ${id ? 'update' : 'create'} record.`;
@@ -175,7 +177,7 @@ const PetPassportForm = () => {
               }
               throw new Error(errorMsg);
             }
-
+ 
             setSubmitting(false);
             navigate('/dashboard');
           } catch (err) {
@@ -187,7 +189,7 @@ const PetPassportForm = () => {
         {({ isSubmitting, setFieldValue, status }) => (
           <Form className="passport-form">
             {status && status.error && <div style={{ color: '#ef4444', textAlign: 'center', marginBottom: '1rem', background: 'rgba(239,68,68,0.1)', padding: '0.5rem', borderRadius: '8px' }}>{status.error}</div>}
-
+ 
             <div className="avatar-upload" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <label htmlFor="pet-avatar" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <div className="avatar-preview" style={{ overflow: 'hidden' }}>
@@ -258,14 +260,14 @@ const PetPassportForm = () => {
                 </>
               )}
             </div>
-
+ 
             <div className="form-grid">
               <div className="form-group">
                 <label className="form-label">{isLivestock ? 'Herd / Animal Name *' : 'Pet Name *'}</label>
                 <Field type="text" name="name" className="form-control" placeholder={isLivestock ? 'Dairy Herd A' : 'Buddy'} />
                 <ErrorMessage name="name" component="div" className="form-error" />
               </div>
-
+ 
               <div className="form-group">
                 <label className="form-label">Species *</label>
                 <Field as="select" name="species" className="form-control">
@@ -274,11 +276,13 @@ const PetPassportForm = () => {
                     <option value="Dog">Dog</option>
                     <option value="Cat">Cat</option>
                     <option value="Bird">Bird</option>
+                    <option value="Pig">Pig</option>
                   </>}
                   {isLivestock && <>
                     <option value="Bovine">Bovine</option>
                     <option value="Poultry">Poultry</option>
                     <option value="Goat">Goat/Sheep</option>
+                    <option value="Pig">Pig</option>
                     <option value="Equine">Equine</option>
                   </>}
                   <option value="Other">Other</option>
