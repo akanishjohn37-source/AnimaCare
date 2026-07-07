@@ -193,8 +193,14 @@ const SOSMap = () => {
           setAnimalType('Dog');
         } else if (taxonRaw === 'cat') {
           setAnimalType('Cat');
+        } else if (taxonRaw === 'bird') {
+          setAnimalType('Bird');
         } else if (taxonRaw === 'cattle') {
           setAnimalType('Bovine');
+        } else if (taxonRaw === 'goat') {
+          setAnimalType('Goat/Sheep');
+        } else if (taxonRaw === 'pig') {
+          setAnimalType('Pig');
         } else {
           setAnimalType('Wildlife / Other');
         }
@@ -397,7 +403,7 @@ const SOSMap = () => {
                 <div className="form-group">
                   <label className="form-label">Animal Type</label>
                   <select className="form-control" value={animalType} onChange={e => setAnimalType(e.target.value)}>
-                    <option>Dog</option><option>Cat</option><option>Bovine</option><option>Wildlife / Other</option>
+                    <option>Dog</option><option>Cat</option><option>Bird</option><option>Bovine</option><option>Goat/Sheep</option><option>Pig</option><option>Wildlife / Other</option>
                   </select>
                 </div>
               )}

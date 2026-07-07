@@ -485,11 +485,20 @@ export default function ShelterDashboard() {
           });
           if (res.ok) {
              const data = await res.json();
-             const predictedSpecies = data.taxon ? (data.taxon.charAt(0).toUpperCase() + data.taxon.slice(1).toLowerCase()) : 'Dog';
+             const taxonRaw = data.taxon ? data.taxon.toLowerCase() : '';
              const predictedBreed = data.breed || '';
+             
+             let speciesVal = 'Wildlife / Other';
+             if (taxonRaw === 'dog') speciesVal = 'Dog';
+             else if (taxonRaw === 'cat') speciesVal = 'Cat';
+             else if (taxonRaw === 'bird') speciesVal = 'Bird';
+             else if (taxonRaw === 'cattle') speciesVal = 'Bovine';
+             else if (taxonRaw === 'goat') speciesVal = 'Goat/Sheep';
+             else if (taxonRaw === 'pig') speciesVal = 'Pig';
+             
              setIntakeForm(prev => ({
                 ...prev,
-                species: ['Dog', 'Cat', 'Bird', 'Other'].includes(predictedSpecies) ? predictedSpecies : 'Other',
+                species: speciesVal,
                 breed: predictedBreed
              }));
           } else {
@@ -925,7 +934,7 @@ export default function ShelterDashboard() {
                               <div>
                                  <label className="text-[10px] text-neutral-500 uppercase font-black ml-1">Species</label>
                                  <select value={intakeForm.species} onChange={e => setIntakeForm({ ...intakeForm, species: e.target.value })} className="w-full bg-neutral-800 border border-neutral-700 rounded-xl p-3 text-white outline-none">
-                                    <option>Dog</option><option>Cat</option><option>Bird</option><option>Other</option>
+                                    <option>Dog</option><option>Cat</option><option>Bird</option><option>Bovine</option><option>Goat/Sheep</option><option>Pig</option><option>Wildlife / Other</option>
                                  </select>
                               </div>
                               <div>
