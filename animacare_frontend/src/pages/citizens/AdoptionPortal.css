@@ -26,8 +26,8 @@
   padding: 0.75rem 1.25rem;
   border-radius: var(--radius-full);
   min-width: 320px;
-  background: #f8f9fd;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
 }
 
 .search-icon {
@@ -117,8 +117,8 @@
 
 .input-group input,
 .input-group select {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--glass-border);
   padding: 0.8rem 1rem;
   border-radius: 5px;
   color: var(--text-primary);
@@ -135,10 +135,10 @@
 /* Segmented Control */
 .segmented-control {
   display: flex;
-  background: #f8f9fd;
+  background: var(--bg-tertiary);
   padding: 0.25rem;
   border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--glass-border);
 }
 
 .segmented-control button {
@@ -170,13 +170,13 @@
 
 .image-dropzone {
   height: 200px;
-  border: 2px dashed rgba(0, 0, 0, 0.15);
+  border: 2px dashed var(--glass-border);
   border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  background: #f8f9fd;
+  background: var(--bg-tertiary);
   transition: all 0.3s;
   overflow: hidden;
   position: relative;
@@ -230,12 +230,14 @@
   overflow: hidden;
   position: relative;
   border-radius: 4px;
-  box-shadow: 0px 24px 48px -13px rgba(0,0,0,0.05);
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-md);
   transition: all 0.3s ease;
 }
 
 .adoption-card:hover {
-  box-shadow: 0px 24px 48px -13px rgba(0,0,0,0.11);
+  box-shadow: var(--shadow-lg);
 }
 
 .adoption-card.offline {
@@ -339,11 +341,11 @@
   max-width: 550px !important;
   width: 95% !important;
   padding: 0 !important;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #ffffff;
+  border: 1px solid var(--glass-border);
+  background: var(--bg-secondary);
   border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-lg);
 }
 
 .modal-pet-header {

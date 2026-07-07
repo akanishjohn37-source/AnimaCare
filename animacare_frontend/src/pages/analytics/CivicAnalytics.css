@@ -1,6 +1,6 @@
 .civic-ml-dashboard {
   padding: 2rem;
-  background-color: #f8f9fd;
+  background-color: var(--bg-primary);
   min-height: 100vh;
   color: var(--text-primary);
 }
@@ -11,7 +11,7 @@
   align-items: center;
   margin-bottom: 2rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid var(--glass-border);
 }
 
 .header-left h1 {
@@ -36,11 +36,11 @@
 }
 
 .ml-panel {
-  background: #ffffff;
+  background: var(--bg-secondary);
   border-radius: 4px;
   padding: 1.5rem;
-  box-shadow: 0px 24px 48px -13px rgba(0,0,0,0.05);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--glass-border);
 }
 
 .ml-panel h2 {
@@ -51,7 +51,7 @@
   margin-bottom: 1.5rem;
   font-size: 1.25rem;
   font-weight: 700;
-  color: rgba(0, 0, 0, 0.8);
+  color: var(--text-primary);
 }
 
 .chart-wrapper {
@@ -73,26 +73,26 @@
   width: 6px;
 }
 .state-list::-webkit-scrollbar-track {
-  background: rgba(0,0,0,0.03);
+  background: rgba(255, 255, 255, 0.03);
   border-radius: 4px;
 }
 .state-list::-webkit-scrollbar-thumb {
-  background: rgba(0,0,0,0.1);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 4px;
 }
 
 .state-card {
-  background: #f8f9fd;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--glass-border);
   border-radius: 4px;
   padding: 1rem;
   transition: transform 0.3s, background 0.3s;
 }
 
 .state-card:hover {
-  background: #ffffff;
+  background: var(--bg-secondary);
   transform: translateY(-2px);
-  box-shadow: 0px 8px 21px -10px rgba(0,0,0,0.08);
+  box-shadow: var(--shadow-md);
 }
 
 .state-header {
@@ -106,7 +106,7 @@
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
-  color: rgba(0, 0, 0, 0.8);
+  color: var(--text-primary);
 }
 
 .risk-metrics {
@@ -130,7 +130,7 @@
 .progress-bg {
   width: 100%;
   height: 6px;
-  background: rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.06);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -149,11 +149,11 @@
   padding: 0.5rem;
   border-radius: 4px;
   font-size: 0.85rem;
-  color: #e74c3c;
+  color: #ff6b6b;
 }
 
 .primary-threat strong {
-  color: #c0392b;
+  color: #ff4a4a;
 }
 
 .ml-loader {

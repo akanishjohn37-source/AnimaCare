@@ -1027,25 +1027,25 @@ const Register = () => {
 
   return (
     <div className="auth-page">
-      <div className="auth-branding">
-        <div className="auth-brand-content">
-          <div className="auth-brand-logo"><Activity size={40} /></div>
-          <h1 className="auth-brand-name">AnimaCare</h1>
-          <p className="auth-brand-tagline">Join the Unified Animal Welfare Ecosystem</p>
+      <div className="auth-form-panel">
+        <div className="auth-card">
+          <div className="auth-brand-header">
+            <div className="auth-brand-logo">
+              <Activity size={32} />
+            </div>
+            <h1 className="auth-brand-name">AnimaCare</h1>
+            <p className="auth-brand-tagline">Join the Unified Animal Welfare Ecosystem</p>
+          </div>
 
-          <div className="auth-stepper">
+          <div className="auth-stepper horizontal">
             {STEPS.map((s, i) => (
               <div key={s} className={`auth-step ${i === step ? 'active' : ''} ${i < step ? 'done' : ''}`}>
                 <div className="auth-step-dot">{i < step ? <CheckCircle size={14} /> : <span>{i + 1}</span>}</div>
-                <span>{s}</span>
+                <span className="auth-step-label">{s}</span>
               </div>
             ))}
           </div>
-        </div>
-      </div>
 
-      <div className="auth-form-panel">
-        <div className="auth-card">
           <div className="auth-card-header">
             <h2>{stepTitles[step]}</h2>
             <p>

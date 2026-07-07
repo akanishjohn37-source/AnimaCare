@@ -1,6 +1,6 @@
 .civic-dashboard {
   padding: 2rem;
-  background-color: #f8f9fd;
+  background-color: var(--bg-primary);
   color: var(--text-primary);
   min-height: calc(100vh - 70px);
   font-family: 'Montserrat', Arial, sans-serif;
@@ -68,9 +68,9 @@
 }
 
 .metric-card {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 4px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
   padding: 1.5rem;
   display: flex;
   align-items: center;
@@ -78,7 +78,7 @@
   position: relative;
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-  box-shadow: 0px 8px 21px -10px rgba(0,0,0,0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .metric-card::before {
@@ -97,12 +97,12 @@
 
 .metric-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0px 24px 48px -13px rgba(0,0,0,0.08);
-  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 .metric-icon {
-  background: #f8f9fd;
+  background: var(--bg-tertiary);
   padding: 1rem;
   border-radius: 50%;
   display: flex;
@@ -126,7 +126,7 @@
 .metric-content .value {
   font-size: 1.75rem;
   font-weight: 700;
-  color: rgba(0, 0, 0, 0.8);
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -138,11 +138,11 @@
 }
 
 .panel {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 4px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
   padding: 1.5rem;
-  box-shadow: 0px 8px 21px -10px rgba(0,0,0,0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .panel-header {
@@ -161,14 +161,14 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: rgba(0, 0, 0, 0.8);
+  color: var(--text-primary);
 }
 
 .map-container-wrapper {
   height: 400px;
   border-radius: 4px;
   overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--glass-border);
 }
 
 .broadcast-form {
@@ -186,8 +186,8 @@
 
 .civic-input, .civic-textarea {
   width: 100%;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--glass-border);
   color: var(--text-primary);
   padding: 0.75rem 1rem;
   border-radius: 5px;
@@ -204,7 +204,7 @@
 .civic-input:focus, .civic-textarea:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(0, 189, 86, 0.15);
+  box-shadow: 0 0 0 3px rgba(255, 126, 103, 0.15);
 }
 
 .polygon-info {
@@ -246,9 +246,9 @@
 .broadcast-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-  background: #ccc;
-  border-color: #ccc;
-  color: #fff;
+  background: #555;
+  border-color: #555;
+  color: #888;
 }
 
 .grid-panel {
@@ -257,11 +257,11 @@
 }
 
 .ag-theme-alpine-dark {
-  --ag-background-color: #ffffff;
-  --ag-header-background-color: #f8f9fd;
-  --ag-odd-row-background-color: #fafbff;
-  --ag-border-color: rgba(0, 0, 0, 0.06);
-  --ag-row-border-color: rgba(0, 0, 0, 0.04);
+  --ag-background-color: var(--bg-secondary);
+  --ag-header-background-color: var(--bg-tertiary);
+  --ag-odd-row-background-color: rgba(255, 255, 255, 0.02);
+  --ag-border-color: var(--glass-border);
+  --ag-row-border-color: rgba(255, 255, 255, 0.03);
 }
 
 @media (max-width: 1024px) {

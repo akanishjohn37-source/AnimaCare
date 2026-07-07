@@ -3,20 +3,20 @@
   justify-content: center;
   align-items: center;
   min-height: calc(100vh - 70px);
-  background: #f8f9fd;
+  background: var(--bg-primary);
   padding: 2rem;
 }
 
 .assessment-card {
-  background: white;
+  background: var(--bg-secondary);
   border-radius: 4px;
-  box-shadow: 0px 24px 48px -13px rgba(0,0,0,0.05);
+  box-shadow: var(--shadow-sm);
   width: 100%;
   max-width: 600px;
   overflow: hidden;
   position: relative;
   padding: 3rem;
-  border: 1px solid rgba(0,0,0,0.06);
+  border: 1px solid var(--glass-border);
 }
 
 .progress-bar {
@@ -25,12 +25,12 @@
   left: 0;
   width: 100%;
   height: 6px;
-  background: #f0f2f8;
+  background: var(--bg-tertiary);
 }
 
 .progress {
   height: 100%;
-  background: linear-gradient(45deg, #207dff, #00bd56);
+  background: var(--gradient-primary);
   transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
 }
 
@@ -48,16 +48,16 @@
 .question-header .icon {
   width: 48px;
   height: 48px;
-  color: #00bd56;
+  color: var(--accent-primary);
   margin-bottom: 1rem;
-  background: rgba(0,189,86,0.08);
+  background: var(--accent-glow);
   padding: 12px;
   border-radius: 50%;
 }
 
 .question-header h2 {
   font-size: 1.75rem;
-  color: rgba(0,0,0,0.8);
+  color: var(--text-primary);
   font-weight: 800;
   line-height: 1.3;
 }
@@ -74,8 +74,8 @@
 }
 
 .option-btn {
-  background: #fff;
-  border: 2px solid rgba(0,0,0,0.06);
+  background: var(--bg-tertiary);
+  border: 2px solid var(--glass-border);
   border-radius: 4px;
   padding: 1.5rem;
   text-align: left;
@@ -88,26 +88,26 @@
 }
 
 .option-btn:hover {
-  border-color: #00bd56;
-  background: rgba(0,189,86,0.03);
+  border-color: var(--accent-primary);
+  background: rgba(255, 126, 103, 0.03);
   transform: translateY(-2px);
 }
 
 .option-btn.selected {
-  border-color: #00bd56;
-  background: rgba(0,189,86,0.06);
+  border-color: var(--accent-primary);
+  background: rgba(255, 126, 103, 0.06);
 }
 
 .option-btn h3 {
   font-size: 1.1rem;
-  color: rgba(0,0,0,0.8);
+  color: var(--text-primary);
   margin-bottom: 0.5rem;
   font-weight: 700;
 }
 
 .option-btn p {
   font-size: 0.875rem;
-  color: #555;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -115,7 +115,7 @@
   position: absolute;
   top: 1rem;
   right: 1rem;
-  color: #00bd56;
+  color: var(--accent-primary);
   width: 20px;
   height: 20px;
 }
@@ -134,7 +134,7 @@
   appearance: none;
   width: 100%;
   height: 12px;
-  background: #f0f2f8;
+  background: var(--bg-primary);
   border-radius: 12px;
   outline: none;
   margin-bottom: 2rem;
@@ -145,24 +145,24 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #00bd56;
+  background: var(--accent-primary);
   cursor: pointer;
-  border: 4px solid white;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  border: 4px solid var(--bg-secondary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
 }
 
 .slider-labels {
   display: flex;
   justify-content: space-between;
   width: 100%;
-  color: #555;
+  color: var(--text-secondary);
   font-weight: 500;
   font-size: 0.9rem;
 }
 
 .slider-value {
   font-size: 2rem;
-  color: #00bd56;
+  color: var(--accent-primary);
   font-weight: 700;
 }
 
@@ -171,7 +171,7 @@
   justify-content: space-between;
   margin-top: 2rem;
   padding-top: 2rem;
-  border-top: 1px solid rgba(0,0,0,0.06);
+  border-top: 1px solid var(--glass-border);
 }
 
 .btn-back, .btn-next {
@@ -189,11 +189,11 @@
   border: none;
 }
 
-.btn-back { background: transparent; color: #555; }
-.btn-back:hover:not(:disabled) { background: #f0f2f8; color: #000; }
+.btn-back { background: transparent; color: var(--text-secondary); }
+.btn-back:hover:not(:disabled) { background: var(--bg-tertiary); color: var(--text-primary); }
 
-.btn-next { background: #00bd56; color: white; border: 1px solid #00bd56; }
-.btn-next:hover:not(:disabled) { background: transparent; color: #00bd56; }
+.btn-next { background: var(--accent-primary); color: white; border: 1px solid var(--accent-primary); }
+.btn-next:hover:not(:disabled) { background: transparent; color: var(--accent-primary); }
 
 .btn-back:disabled, .btn-next:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-back:disabled { visibility: hidden; }

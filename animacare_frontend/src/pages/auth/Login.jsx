@@ -101,33 +101,27 @@ const Login = () => {
 
   return (
     <div className="auth-page">
-      {/* Left panel — branding */}
-      <div className="auth-branding">
-        <div className="auth-brand-content">
-          <div className="auth-brand-logo">
-            <Activity size={40} />
-          </div>
-          <h1 className="auth-brand-name">AnimaCare</h1>
-          <p className="auth-brand-tagline">
-            The Unified Animal Welfare &amp; HealthTech Ecosystem
-          </p>
-          <div className="auth-role-pills">
-            {Object.entries(ROLES_INFO).map(([key, { icon: Icon, label, color }]) => (
-              <div className="auth-role-pill" key={key} style={{ borderColor: color }}>
-                <Icon size={14} style={{ color }} />
-                <span style={{ color }}>{label}</span>
-              </div>
-            ))}
-          </div>
-          <p className="auth-brand-sub">
-            Role-based access for Citizens, Veterinarians, Shelters, Civic Authorities &amp; Administrators.
-          </p>
-        </div>
-      </div>
-
-      {/* Right panel — form */}
+      {/* Centered form panel */}
       <div className="auth-form-panel">
         <div className="auth-card">
+          <div className="auth-brand-header">
+            <div className="auth-brand-logo">
+              <Activity size={32} />
+            </div>
+            <h1 className="auth-brand-name">AnimaCare</h1>
+            <p className="auth-brand-tagline">
+              The Unified Animal Welfare &amp; HealthTech Ecosystem
+            </p>
+            <div className="auth-role-pills horizontal">
+              {Object.entries(ROLES_INFO).map(([key, { icon: Icon, label, color }]) => (
+                <div className="auth-role-pill" key={key}>
+                  <Icon size={12} style={{ color }} />
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="auth-card-header">
             <h2>{isForgotMode ? "Reset Password" : "Welcome Back"}</h2>
             <p>{isForgotMode ? "Enter your username and a new password" : "Sign in to your AnimaCare account"}</p>
