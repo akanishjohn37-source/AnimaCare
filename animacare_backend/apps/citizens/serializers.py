@@ -1,13 +1,28 @@
 from rest_framework import serializers
-from .models import SOSAlert, Pet, Livestock
+from .models import SOSAlert, Pet, Livestock, RescueUpdate
+
+class RescueUpdateSerializer(serializers.ModelSerializer):
+    author_name = serializers.CharField(source='author.username', read_only=True)
+    author_role = serializers.CharField(source='author.role', read_only=True)
+
+    class Meta:
+        model = RescueUpdate
+        fields = ['id', 'sos_alert', 'status', 'details', 'timestamp', 'author', 'author_name', 'author_role']
+        read_only_fields = ['author']
 
 class SOSAlertSerializer(serializers.ModelSerializer):
     reporter_name = serializers.CharField(source='reporter.username', read_only=True)
     assigned_shelter_name = serializers.CharField(source='assigned_shelter.name', read_only=True)
+    rescue_updates = RescueUpdateSerializer(many=True, read_only=True)
     
     class Meta:
         model = SOSAlert
-        fields = ['id', 'reporter', 'reporter_name', 'animal_description', 'location', 'timestamp', 'status', 'assigned_shelter', 'assigned_shelter_name', 'is_resolved', 'alert_type', 'municipality']
+        fields = [
+            'id', 'reporter', 'reporter_name', 'animal_description', 'location', 
+            'timestamp', 'status', 'assigned_shelter', 'assigned_shelter_name', 
+            'is_resolved', 'alert_type', 'municipality', 'rescue_updates'
+        ]
+
 
 class PetSerializer(serializers.ModelSerializer):
     class Meta:

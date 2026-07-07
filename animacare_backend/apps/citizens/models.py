@@ -67,3 +67,26 @@ class SOSAlert(models.Model):
     
     def __str__(self):
         return f"SOS by {self.reporter.username} ({self.status}) at {self.timestamp}"
+
+
+class RescueUpdate(models.Model):
+    STATUS_CHOICES = [
+        ('Accepted', 'Mission Accepted'),
+        ('En Route', 'En Route to Location'),
+        ('Arrived', 'Arrived at Site'),
+        ('Securing', 'Securing Animal'),
+        ('First Aid', 'First Aid Administered'),
+        ('Transporting', 'Transporting to Shelter'),
+        ('Arrived at Shelter', 'Arrived at Shelter Facility'),
+        ('Resolved', 'Rescue Completed'),
+    ]
+
+    sos_alert = models.ForeignKey(SOSAlert, on_delete=models.CASCADE, related_name='rescue_updates')
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='Accepted')
+    details = models.TextField(blank=True, null=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='rescue_updates')
+
+    def __str__(self):
+        return f"Update for SOS {self.sos_alert.id} ({self.status}) at {self.timestamp}"
+

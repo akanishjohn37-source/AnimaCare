@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, Clock, Heart, AlertTriangle, ArrowRight, FileText, Trash2, X, Edit2, PlusCircle, Activity } from 'lucide-react';
+import { Shield, Clock, Heart, AlertTriangle, ArrowRight, FileText, Trash2, X, Edit2, PlusCircle, Activity, MapPin, Building, CheckCircle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import './Dashboard.css';
@@ -13,14 +13,17 @@ const Dashboard = () => {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('pets'); // 'pets' or 'livestocks'
+  const [alerts, setAlerts] = useState([]);
+  const [selectedAlert, setSelectedAlert] = useState(null);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [petsRes, livestockRes, appsRes] = await Promise.all([
+        const [petsRes, livestockRes, appsRes, alertsRes] = await Promise.all([
           authFetch('http://localhost:8000/api/citizens/pets/'),
           authFetch('http://localhost:8000/api/citizens/livestocks/'),
-          authFetch('http://localhost:8000/api/shelter/applications/')
+          authFetch('http://localhost:8000/api/shelter/applications/'),
+          authFetch('http://localhost:8000/api/citizens/sos/')
         ]);
 
         let fetchedPets = [];
@@ -29,6 +32,7 @@ const Dashboard = () => {
         if (petsRes.ok) { const d = await petsRes.json(); fetchedPets = d.results || (Array.isArray(d) ? d : []); }
         if (livestockRes.ok) { const d = await livestockRes.json(); fetchedLivestocks = d.results || (Array.isArray(d) ? d : []); }
         if (appsRes.ok) { const d = await appsRes.json(); setApplications(d.results || (Array.isArray(d) ? d : [])); }
+        if (alertsRes.ok) { const d = await alertsRes.json(); setAlerts(d.results || (Array.isArray(d) ? d : [])); }
 
         // Filter out livestocks from pets since Pet endpoint returns all
         const livestockIds = new Set(fetchedLivestocks.map(l => l.id));
@@ -332,12 +336,208 @@ const Dashboard = () => {
             <div className="card-header">
               <h2><AlertTriangle size={20} className="icon-danger" /> Recent Alerts</h2>
             </div>
-            <div style={{ padding: '2rem 1rem', textAlign: 'center' }}>
-              <p style={{ color: 'var(--text-tertiary)', fontSize: '0.85rem' }}>No active local alerts.</p>
+            <div className="alerts-list" style={{ padding: '1rem', minHeight: '100px' }}>
+              {alerts.length > 0 ? (
+                alerts.map(alert => {
+                  const isOwnReport = alert.reporter === user?.id;
+                  return (
+                    <div 
+                      key={alert.id} 
+                      onClick={() => setSelectedAlert(alert)}
+                      className="alert-item" 
+                      style={{ 
+                        display: 'flex', 
+                        flexDirection: 'column',
+                        gap: '4px',
+                        cursor: 'pointer',
+                        padding: '10px', 
+                        borderRadius: '8px', 
+                        border: '1px solid rgba(255,255,255,0.05)', 
+                        background: 'rgba(255,255,255,0.02)',
+                        marginBottom: '8px',
+                        transition: 'all 0.2s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'rgba(255,255,255,0.06)';
+                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'rgba(255,255,255,0.02)';
+                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)';
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontWeight: '700', fontSize: '0.85rem', color: '#fff' }}>
+                          {alert.animal_description.split(':')[0] || 'SOS Alert'}
+                        </span>
+                        <span className={`badge ${alert.status === 'Resolved' ? 'badge-success' : alert.status === 'Accepted' ? 'badge-warning' : 'badge-danger'}`} style={{ fontSize: '0.65rem' }}>
+                          {alert.status}
+                        </span>
+                      </div>
+                      <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', margin: 0 }}>
+                        {alert.animal_description.substring(alert.animal_description.indexOf(':') + 1 || 0).trim() || alert.animal_description}
+                      </p>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+                        <span style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                          <MapPin size={10} style={{ color: 'var(--danger)' }} /> {alert.location}
+                        </span>
+                        {isOwnReport && (
+                          <span style={{ fontSize: '0.68rem', color: 'var(--accent)', fontWeight: 'bold' }}>
+                            My Report
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div style={{ padding: '2rem 1rem', textAlign: 'center' }}>
+                  <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem', margin: 0 }}>No active alerts in your zone.</p>
+                </div>
+              )}
             </div>
           </motion.div>
         </div>
       </div>
+
+      {/* Selected Alert Live tracking Modal */}
+      {selectedAlert && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.85)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000,
+          backdropFilter: 'blur(8px)',
+        }}>
+          <div style={{
+            background: 'linear-gradient(135deg, #18181b, #09090b)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            width: '90%',
+            maxWidth: '550px',
+            borderRadius: '16px',
+            padding: '24px',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
+            maxHeight: '85vh',
+            overflowY: 'auto',
+            position: 'relative'
+          }}>
+            <button 
+              onClick={() => setSelectedAlert(null)}
+              style={{
+                position: 'absolute',
+                top: '16px',
+                right: '16px',
+                background: 'none',
+                border: 'none',
+                color: 'rgba(255,255,255,0.4)',
+                cursor: 'pointer',
+                padding: '4px',
+                borderRadius: '50%',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.color = '#fff'}
+              onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.4)'}
+            >
+              <X size={20} />
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+              <span className={`badge ${selectedAlert.status === 'Resolved' ? 'badge-success' : selectedAlert.status === 'Accepted' ? 'badge-warning' : 'badge-danger'}`} style={{ fontSize: '0.75rem', padding: '4px 8px' }}>
+                {selectedAlert.status}
+              </span>
+              <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem' }}>
+                • SOS #{selectedAlert.id}
+              </span>
+            </div>
+
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#fff', marginBottom: '8px', lineHeight: '1.2' }}>
+              {selectedAlert.animal_description}
+            </h3>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '24px', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)' }}>
+                <MapPin size={14} style={{ color: 'var(--danger)' }} />
+                <span><strong>Location:</strong> {selectedAlert.location}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)' }}>
+                <Clock size={14} style={{ color: 'var(--accent)' }} />
+                <span><strong>Reported on:</strong> {new Date(selectedAlert.timestamp).toLocaleString()}</span>
+              </div>
+              {selectedAlert.assigned_shelter_name && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)' }}>
+                  <Building size={14} style={{ color: '#10b981' }} />
+                  <span><strong>Assigned Responder:</strong> {selectedAlert.assigned_shelter_name}</span>
+                </div>
+              )}
+            </div>
+
+            <h4 style={{ fontSize: '0.85rem', fontWeight: '900', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', tracking: '0.05em', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Activity size={16} style={{ color: 'var(--accent)' }} /> Live Rescue Progress Tracker
+            </h4>
+
+            {/* Timeline */}
+            <div style={{ borderLeft: '2px solid rgba(255,255,255,0.08)', marginLeft: '8px', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '20px', textAlign: 'left' }}>
+              {selectedAlert.rescue_updates && selectedAlert.rescue_updates.length > 0 ? (
+                selectedAlert.rescue_updates.map((update, uIdx) => (
+                  <div key={update.id || uIdx} style={{ position: 'relative' }}>
+                    <div style={{
+                      position: 'absolute',
+                      left: '-26px',
+                      top: '4px',
+                      width: '10px',
+                      height: '10px',
+                      borderRadius: '50%',
+                      backgroundColor: 'var(--accent)',
+                      border: '2px solid #000',
+                      boxShadow: '0 0 8px var(--accent)',
+                    }} />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--accent)', background: 'rgba(139,92,246,0.1)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(139,92,246,0.2)' }}>
+                        {update.status}
+                      </span>
+                      <span style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.3)' }}>
+                        {new Date(update.timestamp).toLocaleString()}
+                      </span>
+                    </div>
+                    {update.details && (
+                      <p style={{ margin: '6px 0 0 0', fontSize: '0.82rem', color: 'rgba(255,255,255,0.7)', lineHeight: '1.4', background: 'rgba(0,0,0,0.2)', padding: '8px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                        {update.details}
+                      </p>
+                    )}
+                    <span style={{ display: 'block', fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)', marginTop: '4px', textTransform: 'uppercase', fontWeight: 'bold' }}>
+                      Logged by {update.author_name} ({update.author_role})
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <div style={{ position: 'relative', paddingLeft: '8px' }}>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', fontStyle: 'italic' }}>
+                    {selectedAlert.status === 'Pending' 
+                      ? 'SOS broadcasted to nearby shelters. Awaiting shelter acceptance...'
+                      : 'Mission accepted. Responder is preparing dispatch details...'}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '32px' }}>
+              <button 
+                onClick={() => setSelectedAlert(null)}
+                className="btn btn-secondary"
+                style={{ padding: '8px 20px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 'bold' }}
+              >
+                Close Tracking
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 };

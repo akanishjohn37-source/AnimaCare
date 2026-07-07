@@ -73,6 +73,8 @@ export default function ShelterDashboard() {
    });
    const [intakeFile, setIntakeFile] = useState(null);
    const [isAnalyzingIntake, setIsAnalyzingIntake] = useState(false);
+   const [expandedAlerts, setExpandedAlerts] = useState({});
+   const [updateForms, setUpdateForms] = useState({});
 
    // Real-time Notification State
    const [newAlertNotification, setNewAlertNotification] = useState(null);
@@ -388,6 +390,41 @@ export default function ShelterDashboard() {
       finally { setIsProcessingRescue(false); }
    };
 
+   const handlePostRescueUpdate = async (alertId) => {
+      const formData = updateForms[alertId] || { status: 'En Route', details: '' };
+      if (!formData.details || !formData.details.trim()) {
+         alert("Please enter update details.");
+         return;
+      }
+      setIsProcessingRescue(true);
+      try {
+         const res = await authFetch(`http://localhost:8000/api/citizens/sos/${alertId}/add_update/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+               status: formData.status || 'En Route',
+               details: formData.details
+            })
+         });
+         if (res.ok) {
+            alert("Rescue status logged successfully!");
+            setUpdateForms(prev => ({
+               ...prev,
+               [alertId]: { status: 'En Route', details: '' }
+            }));
+            fetchNearbyAlerts();
+         } else {
+            const data = await res.json();
+            alert(data.error || "Failed to post update.");
+         }
+      } catch (err) {
+         console.error(err);
+      } finally {
+         setIsProcessingRescue(false);
+      }
+   };
+
+
    const handleCompleteMissionAndIntake = async (e) => {
       e.preventDefault();
       setIsProcessingRescue(true);
@@ -563,54 +600,145 @@ export default function ShelterDashboard() {
                         </div>
                      </div>
                      <div className="grid grid-cols-1 gap-4 overflow-y-auto pr-2 custom-scrollbar">
-                        {nearbyAlerts.filter(a => a.status !== 'Resolved').map(alert => (
-                           <div key={alert.id} className={`bg-neutral-900 border-l-4 p-6 rounded-xl flex justify-between items-center transition-all group relative overflow-hidden ${alert.status === 'Accepted' ? 'border-amber-500' : alert.is_new ? 'border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.1)]' : 'border-neutral-700'}`}>
-                              {alert.status === 'Accepted' && <div className="absolute top-2 right-2 bg-amber-600 text-white text-[10px] font-black px-2 py-0.5 rounded flex items-center gap-1"><Loader2 size={10} className="animate-spin" /> IN PROGRESS</div>}
-                              {alert.is_new && alert.status === 'Pending' && <div className="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded">NEW</div>}
-                              <div className="flex-1">
-                                 <div className="flex items-center justify-between mb-3">
-                                    <div className="flex items-center gap-2 text-emerald-400">
-                                       <UserCircle size={16} />
-                                       <span className="text-xs font-black uppercase tracking-tighter">Reporter: {alert.reporter_name || 'Citizen'}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-neutral-500 text-[10px] font-bold">
-                                       <Clock size={10} /> {new Date(alert.timestamp).toLocaleTimeString()}
-                                    </div>
-                                 </div>
-                                 <p className="text-lg font-bold text-white mb-2 leading-tight">{alert.animal_description}</p>
-                                 <div className="flex items-center gap-3">
-                                    <div className="flex items-center gap-2 text-neutral-400 text-sm">
-                                       <MapPin size={14} className="text-red-400" />
-                                       <span>{alert.location}</span>
-                                    </div>
-                                    {alert.assigned_shelter_name && (
-                                       <div className="text-[10px] bg-neutral-800 px-2 py-0.5 rounded border border-neutral-700 text-amber-400 font-bold">
-                                          OWNED BY: {alert.assigned_shelter_name}
+                         {nearbyAlerts.filter(a => a.status !== 'Resolved').map(alert => {
+                           const isExpanded = !!expandedAlerts[alert.id];
+                           const formState = updateForms[alert.id] || { status: 'En Route', details: '' };
+                           return (
+                              <div key={alert.id} className={`bg-neutral-900 border-l-4 p-6 rounded-xl transition-all group relative overflow-hidden flex flex-col gap-4 ${alert.status === 'Accepted' ? 'border-amber-500' : alert.is_new ? 'border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.1)]' : 'border-neutral-700'}`}>
+                                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 w-full">
+                                    {alert.status === 'Accepted' && <div className="absolute top-2 right-2 bg-amber-600 text-white text-[10px] font-black px-2 py-0.5 rounded flex items-center gap-1"><Loader2 size={10} className="animate-spin" /> IN PROGRESS</div>}
+                                    {alert.is_new && alert.status === 'Pending' && <div className="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded">NEW</div>}
+                                    
+                                    <div className="flex-1">
+                                       <div className="flex items-center justify-between mb-3">
+                                          <div className="flex items-center gap-2 text-emerald-400">
+                                             <UserCircle size={16} />
+                                             <span className="text-xs font-black uppercase tracking-tighter">Reporter: {alert.reporter_name || 'Citizen'}</span>
+                                          </div>
+                                          <div className="flex items-center gap-2 text-neutral-500 text-[10px] font-bold">
+                                             <Clock size={10} /> {new Date(alert.timestamp).toLocaleTimeString()}
+                                          </div>
                                        </div>
-                                    )}
+                                       <p className="text-lg font-bold text-white mb-2 leading-tight">{alert.animal_description}</p>
+                                       <div className="flex items-center gap-3">
+                                          <div className="flex items-center gap-2 text-neutral-400 text-sm">
+                                             <MapPin size={14} className="text-red-400" />
+                                             <span>{alert.location}</span>
+                                          </div>
+                                          {alert.assigned_shelter_name && (
+                                             <div className="text-[10px] bg-neutral-805 px-2 py-0.5 rounded border border-neutral-700 text-amber-400 font-bold">
+                                                OWNED BY: {alert.assigned_shelter_name}
+                                             </div>
+                                          )}
+                                       </div>
+                                    </div>
+                                    
+                                    <div className="flex gap-3 shrink-0 self-end md:self-center">
+                                       <button onClick={() => setSelectedMapAlert(alert)} className="bg-neutral-800 hover:bg-neutral-700 p-3 rounded-xl font-black transition-all border border-neutral-700 text-neutral-300">
+                                          <MapIcon size={20} />
+                                       </button>
+                                       {alert.status === 'Pending' ? (
+                                          <button onClick={() => handleAcceptMission(alert)} disabled={isProcessingRescue} className="bg-emerald-600 hover:bg-emerald-500 px-6 py-3 rounded-xl font-black flex items-center gap-2 transition-all shadow-lg shadow-emerald-900/20">
+                                             <Handshake size={18} /> ACCEPT
+                                          </button>
+                                       ) : (
+                                          <div className="flex gap-2">
+                                             <button 
+                                                onClick={() => setExpandedAlerts(prev => ({ ...prev, [alert.id]: !prev[alert.id] }))} 
+                                                className={`px-4 py-3 rounded-xl font-black flex items-center gap-2 transition-all border ${isExpanded ? 'bg-amber-600/20 text-amber-400 border-amber-500/30' : 'bg-neutral-800 text-neutral-400 border-neutral-700 hover:bg-neutral-750'}`}
+                                             >
+                                                <Activity size={18} /> LOGS ({alert.rescue_updates?.length || 0})
+                                             </button>
+                                             <button onClick={() => handleCancelMission(alert)} disabled={isProcessingRescue} className="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-4 py-3 rounded-xl font-black flex items-center gap-2 transition-all shadow-lg">
+                                                <X size={18} /> CANCEL
+                                             </button>
+                                             <button onClick={() => { setMissionToIntake(alert); setIntakeForm({ ...intakeForm, species: alert.animal_description.split(':')[0] || 'Dog', breed: '' }); }} disabled={isProcessingRescue} className="bg-emerald-500 hover:bg-emerald-400 px-6 py-3 rounded-xl font-black flex items-center gap-2 transition-all shadow-lg shadow-emerald-900/20">
+                                                <CheckSquare size={18} /> COMPLETE
+                                             </button>
+                                          </div>
+                                       )}
+                                    </div>
                                  </div>
-                              </div>
-                              <div className="flex gap-3">
-                                 <button onClick={() => setSelectedMapAlert(alert)} className="bg-neutral-800 hover:bg-neutral-700 p-3 rounded-xl font-black transition-all border border-neutral-700 text-neutral-300">
-                                    <MapIcon size={20} />
-                                 </button>
-                                 {alert.status === 'Pending' ? (
-                                    <button onClick={() => handleAcceptMission(alert)} disabled={isProcessingRescue} className="bg-emerald-600 hover:bg-emerald-500 px-6 py-3 rounded-xl font-black flex items-center gap-2 transition-all shadow-lg shadow-emerald-900/20">
-                                       <Handshake size={18} /> ACCEPT
-                                    </button>
-                                 ) : (
-                                    <div className="flex gap-2">
-                                       <button onClick={() => handleCancelMission(alert)} disabled={isProcessingRescue} className="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-4 py-3 rounded-xl font-black flex items-center gap-2 transition-all shadow-lg">
-                                          <X size={18} /> CANCEL
-                                       </button>
-                                       <button onClick={() => { setMissionToIntake(alert); setIntakeForm({ ...intakeForm, species: alert.animal_description.split(':')[0] || 'Dog', breed: '' }); }} disabled={isProcessingRescue} className="bg-emerald-500 hover:bg-emerald-400 px-6 py-3 rounded-xl font-black flex items-center gap-2 transition-all shadow-lg shadow-emerald-900/20">
-                                          <CheckSquare size={18} /> COMPLETE & INTAKE
-                                       </button>
+
+                                 {/* Expanded Rescue Logs Timeline & Form */}
+                                 {isExpanded && (
+                                    <div className="border-t border-neutral-805 pt-4 mt-2 flex flex-col gap-4">
+                                       <h4 className="text-xs font-black uppercase tracking-widest text-neutral-400 flex items-center gap-2">
+                                          <Clock size={14} className="text-amber-400" /> Live Rescue Logs & Timeline
+                                       </h4>
+                                       
+                                       {/* Timeline */}
+                                       <div className="flex flex-col gap-3 pl-2 border-l-2 border-neutral-800 ml-2">
+                                          {alert.rescue_updates && alert.rescue_updates.length > 0 ? (
+                                             alert.rescue_updates.map((update, uIdx) => (
+                                                <div key={update.id || uIdx} className="relative pl-4 text-left">
+                                                   <div className="absolute -left-[13px] top-1.5 w-2 h-2 rounded-full bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.5)]" />
+                                                   <div className="flex items-center justify-between gap-4">
+                                                      <span className="text-xs font-bold text-amber-400 bg-amber-950/40 border border-amber-800/30 px-2 py-0.5 rounded">
+                                                         {update.status}
+                                                      </span>
+                                                      <span className="text-[10px] text-neutral-600 font-medium">
+                                                         {new Date(update.timestamp).toLocaleString()}
+                                                      </span>
+                                                   </div>
+                                                   {update.details && (
+                                                      <p className="text-sm text-neutral-300 mt-1 leading-relaxed bg-neutral-950/30 p-2.5 rounded-lg border border-neutral-800/40">
+                                                         {update.details}
+                                                      </p>
+                                                   )}
+                                                   <span className="text-[9px] text-neutral-500 font-bold block mt-1 uppercase tracking-tighter">
+                                                      Logged by {update.author_name} ({update.author_role})
+                                                   </span>
+                                                </div>
+                                             ))
+                                          ) : (
+                                             <p className="text-xs text-neutral-500 italic pl-2">No rescue progress logged yet.</p>
+                                          )}
+                                       </div>
+
+                                       {/* Add Update Form */}
+                                       <div className="bg-neutral-950/40 p-4 rounded-xl border border-neutral-800 flex flex-col gap-3 text-left">
+                                          <span className="text-[10px] font-black uppercase text-neutral-500">Add Live Progress Update</span>
+                                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                             <select 
+                                                className="bg-neutral-900 border border-neutral-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-amber-500"
+                                                value={formState.status}
+                                                onChange={e => setUpdateForms(prev => ({
+                                                   ...prev,
+                                                   [alert.id]: { ...formState, status: e.target.value }
+                                                }))}
+                                             >
+                                                <option value="En Route">En Route to Location</option>
+                                                <option value="Arrived">Arrived at Site</option>
+                                                <option value="Securing">Securing Animal</option>
+                                                <option value="First Aid">First Aid Administered</option>
+                                                <option value="Transporting">Transporting to Shelter</option>
+                                                <option value="Arrived at Shelter">Arrived at Shelter Facility</option>
+                                             </select>
+                                             <input 
+                                                type="text" 
+                                                placeholder="Enter progress details (e.g. 'Stray is limping near the temple')" 
+                                                className="bg-neutral-900 border border-neutral-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-amber-500 md:col-span-2"
+                                                value={formState.details || ''}
+                                                onChange={e => setUpdateForms(prev => ({
+                                                   ...prev,
+                                                   [alert.id]: { ...formState, details: e.target.value }
+                                                }))}
+                                             />
+                                          </div>
+                                          <button 
+                                             type="button" 
+                                             onClick={() => handlePostRescueUpdate(alert.id)}
+                                             className="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs py-2 px-4 rounded-lg self-end transition-all shadow-md shadow-amber-900/20"
+                                          >
+                                             POST LOG UPDATE
+                                          </button>
+                                       </div>
                                     </div>
                                  )}
                               </div>
-                           </div>
-                        ))}
+                           );
+                        })}
                         {nearbyAlerts.filter(a => a.status !== 'Resolved').length === 0 && (
                            <div className="flex flex-col items-center justify-center py-20 text-neutral-600">
                               <Shield size={48} className="mb-4 opacity-20" />

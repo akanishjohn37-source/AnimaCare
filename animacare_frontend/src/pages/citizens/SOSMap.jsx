@@ -157,6 +157,8 @@ const SOSMap = () => {
   const [description, setDescription] = useState('');
   const [animalType, setAnimalType] = useState('Dog');
   const [alertType, setAlertType] = useState('rescue');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [scanResult, setScanResult] = useState(null);
   const [photo, setPhoto] = useState(null);
   const [location, setLocation] = useState({ lat: 10.8505, lng: 76.2711 });
   const [toastMessage, setToastMessage] = useState('');
@@ -164,6 +166,56 @@ const SOSMap = () => {
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(''), 3500);
+  };
+
+  const handleAnalyzePhoto = async () => {
+    if (!photo) {
+      alert("Please upload a photo first before scanning.");
+      return;
+    }
+    setIsAnalyzing(true);
+    setScanResult(null);
+    try {
+      const formData = new FormData();
+      formData.append('image', photo);
+      const res = await authFetch('http://localhost:8000/api/citizens/analyze-photo/?scope=all', {
+        method: 'POST',
+        body: formData
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const taxonRaw = data.taxon ? data.taxon.toLowerCase() : '';
+        const breed = data.breed || '';
+        setScanResult({ taxon: data.taxon, breed: breed });
+        
+        // Auto-select animal type
+        if (taxonRaw === 'dog') {
+          setAnimalType('Dog');
+        } else if (taxonRaw === 'cat') {
+          setAnimalType('Cat');
+        } else if (taxonRaw === 'cattle') {
+          setAnimalType('Bovine');
+        } else {
+          setAnimalType('Wildlife / Other');
+        }
+        
+        // Prepend to description
+        setDescription(prev => {
+          const prefix = `${breed} - `;
+          if (prev.startsWith(prefix)) return prev;
+          return `${prefix}${prev}`;
+        });
+        
+        showToast(`AI Scan Complete: Detected ${breed}!`);
+      } else {
+        alert("Photo analysis failed. Model returned error.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error analyzing photo: " + err.message);
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -203,6 +255,7 @@ const SOSMap = () => {
   const handlePhotoChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       setPhoto(e.target.files[0]);
+      setScanResult(null);
     }
   };
 
@@ -355,10 +408,66 @@ const SOSMap = () => {
               <div className="form-group">
                 <label className="form-label">Attach Photo Evidence (Optional)</label>
                 <input type="file" id="evidence-upload" accept="image/*" style={{ display: 'none' }} onChange={handlePhotoChange} />
-                <label htmlFor="evidence-upload" className="photo-upload-box">
+                <label htmlFor="evidence-upload" className="photo-upload-box" style={{ marginBottom: photo ? '0.5rem' : '0' }}>
                   {photo ? (<span style={{color: 'var(--text-primary)', wordBreak: 'break-all'}}>{photo.name}</span>) : (<><Camera size={24} /><span>Tap to upload photo</span></>)}
                 </label>
               </div>
+              {photo && (
+                <div style={{ marginBottom: '1.25rem' }}>
+                  <button
+                    type="button"
+                    onClick={handleAnalyzePhoto}
+                    disabled={isAnalyzing}
+                    className="btn btn-secondary btn-block"
+                    style={{
+                      width: '100%',
+                      background: isAnalyzing ? 'var(--text-tertiary)' : '#10b981',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '0.6rem',
+                      borderRadius: '8px',
+                      fontSize: '0.85rem',
+                      fontWeight: '600',
+                      cursor: isAnalyzing ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.5rem',
+                      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                      transition: 'background-color 0.2s',
+                      marginBottom: '0.5rem'
+                    }}
+                  >
+                    {isAnalyzing ? (
+                      <>
+                        <Loader2 className="animate-spin" size={16} />
+                        Analyzing Photo...
+                      </>
+                    ) : (
+                      <>
+                        <Camera size={16} />
+                        Scan Sighting Photo
+                      </>
+                    )}
+                  </button>
+                  {scanResult && (
+                    <div style={{
+                      background: 'rgba(16, 185, 129, 0.1)',
+                      border: '1px solid rgba(16, 185, 129, 0.2)',
+                      borderRadius: '8px',
+                      padding: '10px',
+                      fontSize: '0.8rem',
+                      color: '#34d399',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '2px'
+                    }}>
+                      <span style={{ fontWeight: 'bold' }}>AI Sighting Sourced:</span>
+                      <span>Detected: <strong>{scanResult.breed}</strong> ({scanResult.taxon})</span>
+                    </div>
+                  )}
+                </div>
+              )}
               <button type="submit" disabled={reportState === 'submitting'} className="btn btn-danger btn-block" style={{width: '100%'}}>
                 {reportState === 'submitting' ? <Loader2 className="animate-spin" /> : <AlertCircle size={20} />} 
                 {reportState === 'submitting' ? ' DISPATCHING...' : ' SEND SOS ALERT'}

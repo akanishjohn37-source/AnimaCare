@@ -9,8 +9,8 @@ from PIL import Image
 import os
 import json
 from django.conf import settings
-from .models import SOSAlert, Pet, Livestock
-from .serializers import SOSAlertSerializer, PetSerializer, LivestockSerializer
+from .models import SOSAlert, Pet, Livestock, RescueUpdate
+from .serializers import SOSAlertSerializer, PetSerializer, LivestockSerializer, RescueUpdateSerializer
 from apps.shelter.models import Shelter
 
 def get_municipality_from_coords(lat, lng):
@@ -106,6 +106,74 @@ class SOSAlertViewSet(viewsets.ModelViewSet):
         sos.is_resolved = True
         sos.save()
         return Response({'message': 'Rescue Mission Complete. Record Archived.'})
+
+    @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
+    def add_update(self, request, pk=None):
+        sos = self.get_object()
+        user = request.user
+        
+        is_authorized = False
+        if user.role == 'admin':
+            is_authorized = True
+        elif user.role == 'civic_authority' and sos.municipality == user.zone:
+            is_authorized = True
+        elif user.role == 'shelter_admin':
+            try:
+                shelter = Shelter.objects.get(admin=user)
+                if sos.assigned_shelter == shelter:
+                    is_authorized = True
+            except Shelter.DoesNotExist:
+                pass
+                
+        if not is_authorized:
+            return Response({'error': 'Unauthorized: Only the assigned shelter or authorities can update this mission.'}, status=403)
+            
+        data = request.data
+        status_val = data.get('status')
+        details = data.get('details', '')
+        
+        valid_statuses = [choice[0] for choice in RescueUpdate.STATUS_CHOICES]
+        if status_val not in valid_statuses:
+            return Response({'error': f'Invalid status. Must be one of {valid_statuses}'}, status=400)
+            
+        update_obj = RescueUpdate.objects.create(
+            sos_alert=sos,
+            status=status_val,
+            details=details,
+            author=user
+        )
+        
+        if status_val == 'Resolved':
+            sos.status = 'Resolved'
+            sos.is_resolved = True
+            sos.save()
+        else:
+            if status_val in ['Accepted', 'En Route', 'Arrived', 'Securing', 'First Aid', 'Transporting', 'Arrived at Shelter']:
+                if sos.status != 'Accepted':
+                    sos.status = 'Accepted'
+                    sos.save()
+                    
+        # Send websocket or live signal if channels is configured
+        from asgiref.sync import async_to_sync
+        from channels.layers import get_channel_layer
+        import re
+        try:
+            channel_layer = get_channel_layer()
+            if channel_layer:
+                cleaned_mun = re.sub(r'[^a-zA-Z0-9_\-\.]', '_', sos.municipality) if sos.municipality else 'all'
+                group_name = f"shelters_{cleaned_mun}"
+                async_to_sync(channel_layer.group_send)(
+                    group_name,
+                    {
+                        'type': 'sos_update',
+                        'sos_id': sos.id,
+                        'update': RescueUpdateSerializer(update_obj).data
+                    }
+                )
+        except Exception as e:
+            print("Websocket notification failed:", e)
+            
+        return Response(RescueUpdateSerializer(update_obj).data, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, *args, **kwargs):
         sos = self.get_object()
