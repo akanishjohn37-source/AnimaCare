@@ -1,98 +1,99 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap');
 
 :root {
-  /* ── Core Brand Palette (from petsitting reference) ── */
-  --primary: #00bd56;
-  --secondary: #207dff;
-  --darken: #00043c;
+  /* ── Core Brand Palette (Warm, friendly pet application aesthetic) ── */
+  --primary: #ff7e67;
+  --secondary: #4ba3e3;
+  --darken: #ffffff;
 
   /* ── App-Level Backgrounds ── */
-  --bg-primary: #ffffff;
-  --bg-secondary: #f8f9fd;
-  --bg-tertiary: #f0f2f8;
+  --bg-primary: #0a0908;
+  --bg-secondary: #131211;
+  --bg-tertiary: #1c1a19;
 
   /* ── Brand Accents ── */
-  --accent-primary: #00bd56;
-  --accent-secondary: #207dff;
-  --accent-tertiary: #00bd56;
-  --accent-glow: rgba(0, 189, 86, 0.15);
+  --accent-primary: #ff7e67;
+  --accent-secondary: #4ba3e3;
+  --accent-tertiary: #ffb07c;
+  --accent-glow: rgba(255, 126, 103, 0.25);
 
   /* ── Surface System ── */
-  --md-surface: #ffffff;
-  --md-surface-dim: #f8f9fd;
-  --md-surface-bright: #ffffff;
-  --md-surface-container-lowest: #f8f9fd;
-  --md-surface-container-low: #f4f5fa;
-  --md-surface-container: #f0f2f8;
-  --md-surface-container-high: #e8eaf2;
-  --md-surface-container-highest: #e0e2ec;
-  --md-on-surface: #1a1a2e;
-  --md-on-surface-variant: #555555;
-  --md-surface-tint: #00bd56;
-  --md-outline: #cccccc;
-  --md-outline-variant: #e0e0e0;
+  --md-surface: #131211;
+  --md-surface-dim: #0a0908;
+  --md-surface-bright: #262423;
+  --md-surface-container-lowest: #050404;
+  --md-surface-container-low: #181615;
+  --md-surface-container: #1c1a19;
+  --md-surface-container-high: #272523;
+  --md-surface-container-highest: #33302e;
+  --md-on-surface: #f5f2f0;
+  --md-on-surface-variant: #c5beb9;
+  --md-surface-tint: #ff7e67;
+  --md-outline: #272523;
+  --md-outline-variant: #33302e;
 
   /* ── Primary ── */
-  --md-primary: #00bd56;
+  --md-primary: #ff7e67;
   --md-on-primary: #ffffff;
-  --md-primary-container: rgba(0, 189, 86, 0.1);
-  --md-on-primary-container: #00bd56;
+  --md-primary-container: rgba(255, 126, 103, 0.1);
+  --md-on-primary-container: #ff7e67;
 
-  /* ── Secondary (Blue) ── */
-  --md-secondary: #207dff;
+  /* ── Secondary ── */
+  --md-secondary: #4ba3e3;
   --md-on-secondary: #ffffff;
-  --md-secondary-container: rgba(32, 125, 255, 0.1);
+  --md-secondary-container: rgba(75, 163, 227, 0.1);
 
   /* ── Tertiary ── */
-  --md-tertiary: #ff9f43;
+  --md-tertiary: #f59e0b;
   --md-on-tertiary: #ffffff;
-  --md-tertiary-container: rgba(255, 159, 67, 0.1);
+  --md-tertiary-container: rgba(245, 158, 11, 0.1);
 
   /* ── Error ── */
   --md-error: #e74c3c;
   --md-error-container: rgba(231, 76, 60, 0.1);
 
   /* ── Text Colors ── */
-  --text-primary: #1a1a2e;
-  --text-secondary: #555555;
-  --text-tertiary: #808080;
+  --text-primary: #fdfdfd;
+  --text-secondary: #c5beb9;
+  --text-tertiary: #8b8079;
 
   /* ── Status Colors ── */
-  --success: #00bd56;
-  --success-bg: rgba(0, 189, 86, 0.1);
+  --success: #10b981;
+  --success-bg: rgba(16, 185, 129, 0.15);
   --warning: #f59e0b;
-  --warning-bg: rgba(245, 158, 11, 0.1);
+  --warning-bg: rgba(245, 158, 11, 0.15);
   --danger: #e74c3c;
-  --danger-bg: rgba(231, 76, 60, 0.1);
+  --danger-bg: rgba(231, 76, 60, 0.15);
 
-  /* ── Border Radii ── */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
+  /* ── Border Radii (Friendly rounded corners) ── */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
-  /* ── Shadows & Elevation (petsitting-style soft shadows) ── */
-  --shadow-sm: 0px 5px 20px -17px rgba(0,0,0,0.34);
-  --shadow-md: 0px 8px 21px -10px rgba(0,0,0,0.08);
-  --shadow-lg: 0px 24px 48px -13px rgba(0,0,0,0.05);
-  --shadow-glow: 0 0 15px rgba(0, 189, 86, 0.2);
-  --shadow-float: 0px 10px 30px -4px rgba(0,0,0,0.15);
+  /* ── Shadows & Elevation ── */
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 20px rgba(255, 126, 103, 0.25);
+  --shadow-float: 0 12px 36px rgba(0, 0, 0, 0.7);
 
-  /* ── Glass Tokens (light glass for white theme) ── */
-  --glass-bg: rgba(255, 255, 255, 0.95);
-  --glass-border: rgba(0, 0, 0, 0.06);
+  /* ── Glass Tokens ── */
+  --glass-bg: rgba(19, 18, 17, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.08);
 
-  /* ── Spacing Scale (4px base) ── */
+  /* ── Spacing Scale ── */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
 
-  /* ── Gradient ── */
-  --gradient-primary: linear-gradient(45deg, #207dff 0%, #00bd56 100%);
+  /* ── Gradients ── */
+  --gradient-primary: linear-gradient(135deg, #ff7e67 0%, #ffb07c 100%);
+  --gradient-secondary: linear-gradient(135deg, #4ba3e3 0%, #7bc3f5 100%);
 }
 
 * {
@@ -120,7 +121,7 @@ h5,
 h6 {
   font-family: 'Montserrat', Arial, sans-serif;
   font-weight: 700;
-  color: rgba(0, 0, 0, 0.8);
+  color: var(--text-primary);
   line-height: 1.5;
 }
 
@@ -161,8 +162,13 @@ button {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-panel:hover {
+  box-shadow: var(--shadow-lg);
 }
 
 .glass-panel::after {
@@ -184,7 +190,7 @@ input[type="password"]::-ms-clear {
 /* Global Dropdown / Select Styling */
 select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='rgba(0,0,0,0.4)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23c5beb9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 1.2rem center;
   background-size: 1.1em;
@@ -199,14 +205,14 @@ select {
 
 select:hover {
   border-color: var(--accent-primary);
-  background-color: rgba(0, 189, 86, 0.03);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2300bd56' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-color: rgba(255, 126, 103, 0.03);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23ff7e67' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
 
 select:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px rgba(0, 189, 86, 0.2);
+  box-shadow: 0 0 0 2px rgba(255, 126, 103, 0.2);
 }
 
 select option {

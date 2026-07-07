@@ -193,7 +193,7 @@ const Dashboard = () => {
                     style={{
                       display: 'flex', alignItems: 'center', gap: '0.5rem',
                       opacity: activeTab === 'pets' ? 1 : 0.4,
-                      borderBottom: activeTab === 'pets' ? '2px solid #00bd56' : '2px solid transparent',
+                      borderBottom: activeTab === 'pets' ? '3px solid var(--primary)' : '3px solid transparent',
                       paddingBottom: '1rem',
                       transition: 'all 0.3s ease'
                     }}
@@ -205,12 +205,12 @@ const Dashboard = () => {
                     style={{
                       display: 'flex', alignItems: 'center', gap: '0.5rem',
                       opacity: activeTab === 'livestocks' ? 1 : 0.4,
-                      borderBottom: activeTab === 'livestocks' ? '2px solid #207dff' : '2px solid transparent',
+                      borderBottom: activeTab === 'livestocks' ? '3px solid var(--secondary)' : '3px solid transparent',
                       paddingBottom: '1rem',
                       transition: 'all 0.3s ease'
                     }}
                   >
-                    <Shield size={20} style={{ color: activeTab === 'livestocks' ? '#207dff' : 'inherit' }} /> Active Livestock Herds
+                    <Shield size={20} style={{ color: activeTab === 'livestocks' ? 'var(--secondary)' : 'inherit' }} /> Active Livestock Herds
                   </h2>
                 </div>
               </div>
@@ -225,12 +225,12 @@ const Dashboard = () => {
                         {pet.media_url ? (
                           <img src={pet.media_url} alt={pet.name} className="pet-avatar" />
                         ) : (
-                          <div className="pet-avatar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.05)', fontSize: '0.65rem', textAlign: 'center', color: 'rgba(0,0,0,0.4)' }}>No Image</div>
+                          <div className="pet-avatar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-tertiary)', fontSize: '0.65rem', textAlign: 'center', color: 'var(--text-tertiary)' }}>No Image</div>
                         )}
                         <div className="pet-info">
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <h3>{pet.name}</h3>
-                            {isAdopted && <span style={{ fontSize: '10px', background: 'rgba(0,189,86,0.1)', color: '#00bd56', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }}>ADOPTED</span>}
+                            {isAdopted && <span style={{ fontSize: '10px', background: 'var(--success-bg)', color: 'var(--success)', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }}>ADOPTED</span>}
                           </div>
                           <p>{pet.breed || pet.species || 'Unknown Breed'}</p>
                         </div>
@@ -246,11 +246,11 @@ const Dashboard = () => {
 
                 {activeTab === 'livestocks' && (
                   livestocks.length > 0 ? livestocks.map(ls => (
-                    <div key={ls.id} className="pet-item" style={{ borderLeft: '4px solid #207dff' }}>
+                    <div key={ls.id} className="pet-item" style={{ borderLeft: '4px solid var(--secondary)' }}>
                       {ls.media_url ? (
                         <img src={ls.media_url} alt={ls.name} className="pet-avatar" />
                       ) : (
-                        <div className="pet-avatar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(32, 125, 255, 0.1)', color: '#207dff' }}>
+                        <div className="pet-avatar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--md-secondary-container)', color: 'var(--secondary)' }}>
                           <Activity size={24} />
                         </div>
                       )}
@@ -288,39 +288,39 @@ const Dashboard = () => {
             <div className="adoption-status-list" style={{ padding: '1rem', minHeight: '100px' }}>
               {applications.length > 0 ? (
                 applications.map(app => (
-                  <div key={app.id} className="status-item" style={{ marginBottom: '1rem', paddingBottom: '0.8rem', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
+                  <div key={app.id} className="status-item" style={{ marginBottom: '1rem', paddingBottom: '0.8rem', borderBottom: '1px solid rgba(45, 37, 34, 0.06)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontWeight: 'bold' }}>{app.animal_detail?.name || 'Animal'}</span>
                       <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                        <span className={`badge ${app.status === 'Approved' ? 'badge-success' : app.status === 'Rejected' ? 'badge-danger' : app.status === 'Cancelled' ? 'badge-secondary' : app.status === 'Interview Scheduled' ? 'badge-primary' : 'badge-primary'}`} style={{ fontSize: '0.7rem', background: app.status === 'Interview Scheduled' ? (app.applicant_confirmed ? '#00bd56' : '#f59e0b') : undefined, color: app.status === 'Interview Scheduled' ? 'white' : undefined }}>
+                        <span className={`badge ${app.status === 'Approved' ? 'badge-success' : app.status === 'Rejected' ? 'badge-danger' : app.status === 'Cancelled' ? 'badge-secondary' : app.status === 'Interview Scheduled' ? 'badge-primary' : 'badge-primary'}`} style={{ fontSize: '0.7rem', background: app.status === 'Interview Scheduled' ? (app.applicant_confirmed ? 'var(--success)' : 'var(--warning)') : undefined, color: app.status === 'Interview Scheduled' ? 'white' : undefined }}>
                           {app.status === 'Interview Scheduled' ? (app.applicant_confirmed ? 'Interview Confirmed' : 'Interview Scheduled') : app.status}
                         </span>
                         {(app.status === 'Pending' || app.status === 'Under Review') && (
-                          <button onClick={() => handleCancelAdoption(app.id)} className="action-btn" style={{ color: 'rgba(0,0,0,0.3)', padding: '2px' }} title="Cancel Application"><X size={14} /></button>
+                          <button onClick={() => handleCancelAdoption(app.id)} className="action-btn" style={{ color: 'var(--text-tertiary)', padding: '2px' }} title="Cancel Application"><X size={14} /></button>
                         )}
                       </div>
                     </div>
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', margin: '4px 0 0' }}>Applied on: {new Date(app.timestamp).toLocaleDateString()}</p>
                     {app.status === 'Interview Scheduled' && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.75rem', padding: '0.5rem', background: 'rgba(0,0,0,0.03)', borderRadius: '4px', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                        <p style={{ fontSize: '0.72rem', color: '#f59e0b', margin: 0, fontWeight: 'bold' }}>Interview Scheduled: {app.feedback || 'At Shelter Facility'}</p>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.75rem', padding: '0.5rem', background: 'var(--bg-tertiary)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(255, 126, 103, 0.2)' }}>
+                        <p style={{ fontSize: '0.72rem', color: 'var(--warning)', margin: 0, fontWeight: 'bold' }}>Interview Scheduled: {app.feedback || 'At Shelter Facility'}</p>
                         {app.applicant_confirmed ? (
-                          <p style={{ fontSize: '0.72rem', color: '#00bd56', margin: 0, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: '#00bd56' }}></span>
+                          <p style={{ fontSize: '0.72rem', color: 'var(--success)', margin: 0, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: 'var(--success)' }}></span>
                             Interview Confirmed! The shelter admin has been notified.
                           </p>
                         ) : (
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <button onClick={() => handleReplyInterview(app.id, 'accept')} className="btn btn-primary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', background: '#00bd56', borderColor: '#00bd56', borderRadius: '4px' }}>Accept</button>
-                            <button onClick={() => handleReplyInterview(app.id, 'reject')} className="btn btn-secondary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', borderColor: '#e74c3c', color: '#e74c3c', borderRadius: '4px' }}>Reject</button>
+                            <button onClick={() => handleReplyInterview(app.id, 'accept')} className="btn btn-primary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', background: 'var(--success)', borderColor: 'var(--success)', borderRadius: 'var(--radius-md)' }}>Accept</button>
+                            <button onClick={() => handleReplyInterview(app.id, 'reject')} className="btn btn-secondary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', borderColor: 'var(--danger)', color: 'var(--danger)', borderRadius: 'var(--radius-md)' }}>Reject</button>
                           </div>
                         )}
                       </div>
                     )}
                     {app.status === 'Approved' && (
                       <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
-                        <button onClick={() => handleAcceptAdoption(app.id)} className="btn btn-primary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', background: '#00bd56', borderColor: '#00bd56', borderRadius: '4px' }}>Confirm</button>
-                        <button onClick={() => handleRejectAdoption(app.id)} className="btn btn-secondary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', borderColor: '#e74c3c', color: '#e74c3c', borderRadius: '4px' }}>Decline</button>
+                        <button onClick={() => handleAcceptAdoption(app.id)} className="btn btn-primary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', background: 'var(--success)', borderColor: 'var(--success)', borderRadius: 'var(--radius-md)' }}>Confirm</button>
+                        <button onClick={() => handleRejectAdoption(app.id)} className="btn btn-secondary" style={{ flex: 1, padding: '0.4rem', fontSize: '0.75rem', borderColor: 'var(--danger)', color: 'var(--danger)', borderRadius: 'var(--radius-md)' }}>Decline</button>
                       </div>
                     )}
                   </div>
