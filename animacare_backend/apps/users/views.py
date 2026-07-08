@@ -136,7 +136,7 @@ class TokenRefreshView(APIView):
 
 
 class MeView(APIView):
-    """Return current user profile from JWT token."""
+    """Return or update current user profile from JWT token."""
 
     def get(self, request):
         auth_header = request.headers.get('Authorization', '')
@@ -146,6 +146,35 @@ class MeView(APIView):
         try:
             payload = decode_token(token)
             user = User.objects.get(id=payload['user_id'])
+            return Response(UserProfileSerializer(user).data)
+        except (jwt.ExpiredSignatureError, jwt.DecodeError, User.DoesNotExist) as e:
+            return Response({"error": str(e)}, status=401)
+
+    def patch(self, request):
+        auth_header = request.headers.get('Authorization', '')
+        if not auth_header.startswith('Bearer '):
+            return Response({"error": "No token provided."}, status=401)
+        token = auth_header.split(' ', 1)[1]
+        try:
+            payload = decode_token(token)
+            user = User.objects.get(id=payload['user_id'])
+            
+            data = request.data
+            user.first_name = data.get('first_name', user.first_name)
+            user.last_name = data.get('last_name', user.last_name)
+            user.phone_number = data.get('phone_number', user.phone_number)
+            user.address = data.get('address', user.address)
+            user.zone = data.get('zone', user.zone)
+            if 'latitude' in data:
+                user.latitude = data['latitude']
+            if 'longitude' in data:
+                user.longitude = data['longitude']
+                
+            if user.role == 'citizen':
+                if user.latitude is None or user.longitude is None:
+                    return Response({"latitude": "Latitude and longitude coordinates are mandatory for citizen profiles."}, status=400)
+            
+            user.save()
             return Response(UserProfileSerializer(user).data)
         except (jwt.ExpiredSignatureError, jwt.DecodeError, User.DoesNotExist) as e:
             return Response({"error": str(e)}, status=401)

@@ -34,11 +34,11 @@ const getInitialAuditLogs = () => {
 /* ── Stat card ── */
 const StatCard = ({ label, value, color }) => (
   <div style={{
-    background: 'rgba(0,0,0,0.03)', border: '1px solid rgba(0,0,0,0.08)',
+    background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)',
     borderRadius: 14, padding: '1.25rem 1.5rem',
     display: 'flex', flexDirection: 'column', gap: 6,
   }}>
-    <span style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
+    <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
     <span style={{ fontSize: '1.75rem', fontWeight: 800, color: color || '#fff' }}>{value}</span>
   </div>
 );
@@ -286,7 +286,7 @@ const SuperAdminDashboard = () => {
             {pendingUsers.length === 0 ? (
               <div className="empty-state" style={{
                 padding: '3rem', textAlign: 'center',
-                color: 'rgba(0,0,0,0.35)', fontSize: '0.95rem',
+                color: 'rgba(255,255,255,0.5)', fontSize: '0.95rem',
               }}>
                 ✅ No pending approvals — all clear!
               </div>
@@ -294,7 +294,7 @@ const SuperAdminDashboard = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {pendingUsers.map(u => (
                   <div key={u.id} style={{
-                    background: 'rgba(0,0,0,0.03)',
+                    background: 'rgba(255,255,255,0.02)',
                     border: '1px solid rgba(245,158,11,0.2)',
                     borderRadius: 14, padding: '1.25rem 1.5rem',
                     display: 'flex', flexDirection: 'column', gap: '0.85rem',
@@ -306,7 +306,7 @@ const SuperAdminDashboard = () => {
                           <RoleBadge role={u.role} />
                           <StatusBadge status={u.account_status} />
                         </div>
-                        <div style={{ fontSize: '0.8rem', color: 'rgba(0,0,0,0.4)', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                        <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
                           <span>@{u.username}</span>
                           <span>{u.email}</span>
                           {u.phone_number && <span>📞 {u.phone_number}</span>}
@@ -314,7 +314,7 @@ const SuperAdminDashboard = () => {
                           <span>Registered: {new Date(u.date_joined).toLocaleDateString()}</span>
                         </div>
                         {u.role === 'shelter_admin' && u.shelter_profile && (
-                          <div style={{ marginTop: '0.65rem', padding: '0.6rem 0.8rem', borderRadius: 8, background: 'rgba(0,0,0,0.02)', border: '1px solid rgba(0,0,0,0.05)', fontSize: '0.82rem', color: 'rgba(0,0,0,0.7)', display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1rem' }}>
+                          <div style={{ marginTop: '0.65rem', padding: '0.6rem 0.8rem', borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', fontSize: '0.82rem', color: 'rgba(255,255,255,0.7)', display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1rem' }}>
                             <span><strong>Shelter:</strong> {u.shelter_profile.shelter_name}</span>
                             <span><strong>NGO Darpan ID:</strong> {u.shelter_profile.shelter_registration_number}</span>
                             <span><strong>Capacity:</strong> {u.shelter_profile.capacity}</span>
@@ -351,13 +351,13 @@ const SuperAdminDashboard = () => {
                         marginBottom: '1rem',
                         padding: '1rem',
                         borderRadius: '8px',
-                        background: 'rgba(0,0,0,0.2)',
-                        border: '1px solid rgba(0,0,0,0.05)'
+                        background: 'rgba(255,255,255,0.05)',
+                        border: '1px solid rgba(255,255,255,0.1)'
                       }}>
                         <h4 style={{ margin: '0 0 0.8rem 0', color: '#a78bfa', fontSize: '0.9rem', letterSpacing: '1px' }}>VERIFICATION DATA</h4>
                         
                         {u.role === 'veterinarian' && u.veterinarian_profile && (
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.85rem', color: 'rgba(0,0,0,0.8)' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.85rem', color: 'rgba(255,255,255,0.8)' }}>
                             <div>
                               <strong style={{ color: '#fff', display: 'block', marginBottom: '0.2rem' }}>Clinic Name:</strong>
                               {u.veterinarian_profile.clinic_hospital_name}
@@ -386,14 +386,14 @@ const SuperAdminDashboard = () => {
                                   View Document
                                 </a>
                               ) : (
-                                <span style={{ color: 'rgba(0,0,0,0.4)', fontStyle: 'italic' }}>Not uploaded</span>
+                                <span style={{ color: 'rgba(255,255,255,0.4)', fontStyle: 'italic' }}>Not uploaded</span>
                               )}
                             </div>
                           </div>
                         )}
 
                         {u.role === 'shelter_admin' && u.shelter_profile && (
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.85rem', color: 'rgba(0,0,0,0.8)' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.85rem', color: 'rgba(255,255,255,0.8)' }}>
                             <div>
                               <strong style={{ color: '#fff', display: 'block', marginBottom: '0.2rem' }}>Shelter Name:</strong>
                               {u.shelter_profile.shelter_name}
@@ -422,14 +422,14 @@ const SuperAdminDashboard = () => {
                                   View Document
                                 </a>
                               ) : (
-                                <span style={{ color: 'rgba(0,0,0,0.4)', fontStyle: 'italic' }}>Not uploaded</span>
+                                <span style={{ color: 'rgba(255,255,255,0.4)', fontStyle: 'italic' }}>Not uploaded</span>
                               )}
                             </div>
                           </div>
                         )}
 
                         {u.role === 'civic_authority' && u.civic_profile && (
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.85rem', color: 'rgba(0,0,0,0.8)' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.85rem', color: 'rgba(255,255,255,0.8)' }}>
                             <div>
                               <strong style={{ color: '#fff', display: 'block', marginBottom: '0.2rem' }}>Department:</strong>
                               {u.civic_profile.department_name}
@@ -454,7 +454,7 @@ const SuperAdminDashboard = () => {
                                   View Document
                                 </a>
                               ) : (
-                                <span style={{ color: 'rgba(0,0,0,0.4)', fontStyle: 'italic' }}>Not uploaded</span>
+                                <span style={{ color: 'rgba(255,255,255,0.4)', fontStyle: 'italic' }}>Not uploaded</span>
                               )}
                             </div>
                           </div>
@@ -553,11 +553,11 @@ const SuperAdminDashboard = () => {
                       <tr key={u.id}>
                         <td>#{u.id}</td>
                         <td style={{ fontWeight: 600, color: '#fff' }}>{u.full_name}</td>
-                        <td style={{ color: 'rgba(0,0,0,0.5)' }}>@{u.username}</td>
+                        <td style={{ color: 'rgba(255,255,255,0.6)' }}>@{u.username}</td>
                         <td><RoleBadge role={u.role} /></td>
-                        <td style={{ color: 'rgba(0,0,0,0.6)', fontSize: '0.85rem' }}>{u.zone || 'N/A'}</td>
+                        <td style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem' }}>{u.zone || 'N/A'}</td>
                         <td><StatusBadge status={u.account_status} /></td>
-                        <td style={{ color: 'rgba(0,0,0,0.4)', fontSize: '0.78rem' }}>
+                        <td style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.78rem' }}>
                           {new Date(u.date_joined).toLocaleDateString()}
                         </td>
                         <td>
@@ -580,11 +580,11 @@ const SuperAdminDashboard = () => {
                     ))}
                   </tbody>
                 </table>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem', color: 'rgba(0,0,0,0.5)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem', color: 'rgba(255,255,255,0.6)' }}>
                   <button 
                     disabled={!usersPagination.previous} 
                     onClick={() => setUsersPage(p => Math.max(1, p - 1))}
-                    style={{ background: 'transparent', border: '1px solid rgba(0,0,0,0.2)', padding: '0.3rem 0.8rem', color: '#fff', borderRadius: 4, cursor: usersPagination.previous ? 'pointer' : 'not-allowed', opacity: usersPagination.previous ? 1 : 0.5 }}
+                    style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', padding: '0.3rem 0.8rem', color: '#fff', borderRadius: 4, cursor: usersPagination.previous ? 'pointer' : 'not-allowed', opacity: usersPagination.previous ? 1 : 0.5 }}
                   >
                     Previous
                   </button>
@@ -592,7 +592,7 @@ const SuperAdminDashboard = () => {
                   <button 
                     disabled={!usersPagination.next} 
                     onClick={() => setUsersPage(p => p + 1)}
-                    style={{ background: 'transparent', border: '1px solid rgba(0,0,0,0.2)', padding: '0.3rem 0.8rem', color: '#fff', borderRadius: 4, cursor: usersPagination.next ? 'pointer' : 'not-allowed', opacity: usersPagination.next ? 1 : 0.5 }}
+                    style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', padding: '0.3rem 0.8rem', color: '#fff', borderRadius: 4, cursor: usersPagination.next ? 'pointer' : 'not-allowed', opacity: usersPagination.next ? 1 : 0.5 }}
                   >
                     Next
                   </button>
@@ -638,7 +638,7 @@ const SuperAdminDashboard = () => {
         }}>
           <div className="glass-panel" style={{ padding: '2rem', width: '100%', maxWidth: '400px' }}>
             <h2 style={{ color: '#fff', marginTop: 0, textTransform: 'capitalize' }}>Confirm {confirmModal.action}</h2>
-            <p style={{ color: 'rgba(0,0,0,0.6)', marginBottom: '1rem' }}>
+            <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '1rem' }}>
               Please provide a reason for this action (e.g., False info about SOS alert, fake account, improper activities, etc.)
             </p>
             <textarea
@@ -647,14 +647,14 @@ const SuperAdminDashboard = () => {
               onChange={e => setConfirmModal({ ...confirmModal, reason: e.target.value })}
               placeholder="Enter reason here..."
               style={{
-                width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)',
-                border: '1px solid rgba(0,0,0,0.1)', color: '#fff', marginBottom: '1.5rem', resize: 'none'
+                width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.1)', color: '#fff', marginBottom: '1.5rem', resize: 'none'
               }}
             />
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
               <button
                 onClick={() => setConfirmModal({ isOpen: false, userId: null, action: null, reason: '' })}
-                style={{ padding: '0.75rem 1.5rem', borderRadius: 8, background: 'rgba(0,0,0,0.05)', color: '#fff', border: '1px solid rgba(0,0,0,0.1)', cursor: 'pointer' }}
+                style={{ padding: '0.75rem 1.5rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer' }}
               >Cancel</button>
               <button
                 onClick={() => {

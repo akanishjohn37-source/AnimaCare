@@ -32,15 +32,19 @@ class ConsultationLog(models.Model):
             if not zone:
                 zone = 'Kollam Corporation'
             
-            coord_mapping = {
-                'Thiruvananthapuram Corporation': '8.5241,76.9366',
-                'Kollam Corporation': '8.8932,76.6141',
-                'Kochi Municipal Corporation': '9.9312,76.2673',
-                'Thrissur Corporation': '10.5276,76.2144',
-                'Kozhikode Corporation': '11.2588,75.7804',
-                'Kannur Corporation': '11.8745,75.3704',
-            }
-            location_coords = coord_mapping.get(zone, '8.8932,76.6141')
+            # Use owner's coordinates if available, otherwise fallback to coord_mapping
+            if owner and owner.latitude is not None and owner.longitude is not None:
+                location_coords = f"{owner.latitude},{owner.longitude}"
+            else:
+                coord_mapping = {
+                    'Thiruvananthapuram Corporation': '8.5241,76.9366',
+                    'Kollam Corporation': '8.8932,76.6141',
+                    'Kochi Municipal Corporation': '9.9312,76.2673',
+                    'Thrissur Corporation': '10.5276,76.2144',
+                    'Kozhikode Corporation': '11.2588,75.7804',
+                    'Kannur Corporation': '11.8745,75.3704',
+                }
+                location_coords = coord_mapping.get(zone, '8.8932,76.6141')
             
             description = f"Clinical Report: {self.zoonotic_disease_flag}"
             if not SOSAlert.objects.filter(
@@ -56,6 +60,25 @@ class ConsultationLog(models.Model):
                     municipality=zone,
                     status='Pending'
                 )
+
+            # Broadcast alert to all citizens in the same zone
+            from apps.users.models import User, Notification
+            title = f"⚠️ Disease Alert in your Zone ({zone})"
+            message = f"An animal in your area has been diagnosed with {self.zoonotic_disease_flag}. Please take necessary precautions and monitor your pets/livestock."
+            
+            citizens_in_zone = User.objects.filter(role='citizen', zone=zone)
+            notifications_to_create = []
+            for citizen in citizens_in_zone:
+                if not Notification.objects.filter(recipient=citizen, title=title, message=message).exists():
+                    notifications_to_create.append(
+                        Notification(
+                            recipient=citizen,
+                            title=title,
+                            message=message
+                        )
+                    )
+            if notifications_to_create:
+                Notification.objects.bulk_create(notifications_to_create)
 
     def __str__(self):
         name = self.pet.name if self.pet else (self.livestock.name if self.livestock else "Unknown")

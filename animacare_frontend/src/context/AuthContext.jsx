@@ -173,11 +173,18 @@ export const AuthProvider = ({ children }) => {
 
   const isApproved = () => user?.account_status === 'active';
 
+  const refreshUser = useCallback(async () => {
+    const activeToken = localStorage.getItem('ac_token');
+    if (activeToken) {
+      await fetchMe(activeToken);
+    }
+  }, [fetchMe]);
+
   return (
     <AuthContext.Provider value={{
-      user, token, loading,
+      user, setUser, token, loading,
       login, register, logout,
-      authFetch, hasRole, isApproved,
+      authFetch, hasRole, isApproved, refreshUser,
     }}>
       {children}
     </AuthContext.Provider>

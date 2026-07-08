@@ -179,6 +179,7 @@ const Register = () => {
     username: '', email: '', first_name: '', last_name: '',
     password: '', confirm_password: '',
     phone_number: '', address: '', zone: '',
+    latitude: '', longitude: '',
     // Vet
     veterinarian_profile: {
       clinic_hospital_name: '', medical_license_number: '',
@@ -216,6 +217,25 @@ const Register = () => {
       setForm((p) => ({ ...p, [e.target.name]: val }));
     }
     setError('');
+  };
+
+  const detectLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setForm((p) => ({
+          ...p,
+          latitude: position.coords.latitude.toFixed(6),
+          longitude: position.coords.longitude.toFixed(6),
+        }));
+      },
+      (error) => {
+        alert("Unable to retrieve location: " + error.message);
+      }
+    );
   };
 
   const [uploadingDoc, setUploadingDoc] = useState(false);
@@ -279,6 +299,11 @@ const Register = () => {
     }
     if (selectedRole !== 'civic_authority' && !form.zone) {
       return "Local body jurisdiction is required.";
+    }
+    if (selectedRole === 'citizen') {
+      if (!form.latitude || !form.longitude) {
+        return "Latitude and longitude coordinates are required for citizen profiles.";
+      }
     }
     if (!form.password) {
       return "Password is required.";
@@ -361,6 +386,8 @@ const Register = () => {
         phone_number: form.phone_number,
         address: form.address,
         zone: form.zone,
+        latitude: form.latitude ? parseFloat(form.latitude) : null,
+        longitude: form.longitude ? parseFloat(form.longitude) : null,
       };
 
       if (selectedRole === 'veterinarian') payload.veterinarian_profile = form.veterinarian_profile;
@@ -493,6 +520,50 @@ const Register = () => {
             </select>
           </div>
         </div>
+      )}
+      {selectedRole === 'citizen' && (
+        <>
+          <div className="auth-field">
+            <label htmlFor="reg-latitude">Latitude</label>
+            <div className="auth-input-wrap">
+              <MapPin size={15} className="auth-input-icon" />
+              <input id="reg-latitude" name="latitude" type="number" step="any"
+                value={form.latitude} onChange={change} placeholder="e.g. 8.8932" />
+            </div>
+          </div>
+          <div className="auth-field">
+            <label htmlFor="reg-longitude">Longitude</label>
+            <div className="auth-input-wrap">
+              <MapPin size={15} className="auth-input-icon" />
+              <input id="reg-longitude" name="longitude" type="number" step="any"
+                value={form.longitude} onChange={change} placeholder="e.g. 76.6141" />
+            </div>
+          </div>
+          <div className="auth-field auth-field--full" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-0.5rem' }}>
+            <button
+              type="button"
+              onClick={detectLocation}
+              style={{
+                background: 'rgba(34, 211, 238, 0.2)',
+                border: '1px solid rgba(34, 211, 238, 0.5)',
+                color: '#22d3ee',
+                padding: '0.4rem 1rem',
+                borderRadius: '8px',
+                fontSize: '0.8rem',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                transition: 'background 0.2s',
+                marginBottom: '1rem'
+              }}
+            >
+              <MapPin size={14} />
+              Auto-Detect Location
+            </button>
+          </div>
+        </>
       )}
       <div className="auth-field">
         <label htmlFor="reg-password">Password</label>

@@ -25,6 +25,8 @@ class User(AbstractUser):
     profile_picture = models.URLField(blank=True)
     address = models.TextField(blank=True)
     zone = models.CharField(max_length=255, blank=True, default='')
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     # For admins: auto-active, never needs approval
     requires_approval = models.BooleanField(default=True)
     approval_note = models.TextField(blank=True)  # Admin can leave a note on rejection/approval

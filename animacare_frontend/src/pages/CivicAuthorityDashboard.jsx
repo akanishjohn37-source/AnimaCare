@@ -258,17 +258,17 @@ const CivicAuthorityDashboard = () => {
                 }
               }}
               style={{
-                minWidth: '300px', maxWidth: '350px', background: 'rgba(0,0,0,0.05)', borderRadius: '8px', padding: '1rem',
+                minWidth: '300px', maxWidth: '350px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', padding: '1rem',
                 borderLeft: `4px solid ${report.type === 'Disaster' ? '#3b82f6' : report.type === 'Disease Sighted' ? '#ef4444' : '#f59e0b'}`,
                 cursor: 'pointer', transition: 'background 0.2s'
               }}
-              onMouseEnter={e => e.currentTarget.style.background = 'rgba(0,0,0,0.08)'}
-              onMouseLeave={e => e.currentTarget.style.background = 'rgba(0,0,0,0.05)'}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', alignItems: 'center' }}>
                 <span style={{ fontWeight: 'bold', color: report.type === 'Disaster' ? '#60a5fa' : report.type === 'Disease Sighted' ? '#f87171' : '#fbbf24' }}>{report.type}</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span style={{ fontSize: '0.8rem', color: 'rgba(0,0,0,0.5)' }}>{report.time}</span>
+                  <span style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }}>{report.time}</span>
                   <button 
                     onClick={(e) => {
                       e.stopPropagation();
@@ -284,12 +284,12 @@ const CivicAuthorityDashboard = () => {
               <p style={{ fontSize: '0.9rem', marginBottom: '0.5rem', color: '#e2e8f0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                 {report.desc}
               </p>
-              <div style={{ fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <MapPin size={12} /> {report.lat}, {report.lng}
+              <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <MapPin size={12} style={{ color: '#94a3b8' }} /> {report.lat}, {report.lng}
               </div>
             </div>
           )) : (
-            <div style={{ padding: '2rem', color: 'rgba(0,0,0,0.4)', textAlign: 'center', width: '100%' }}>
+            <div style={{ padding: '2rem', color: 'rgba(255,255,255,0.5)', textAlign: 'center', width: '100%' }}>
               No incoming reports at the moment.
             </div>
           )}
@@ -319,7 +319,7 @@ const CivicAuthorityDashboard = () => {
           </div>
             <div className="map-container-wrapper" style={{ height: '400px', backgroundColor: '#1e1e2d', borderRadius: '8px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             {selectedReport && (
-              <div style={{ padding: '0.75rem', background: 'rgba(0,0,0,0.05)', borderBottom: '1px solid rgba(0,0,0,0.1)' }}>
+              <div style={{ padding: '0.75rem', background: 'rgba(255,255,255,0.03)', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
                 <span style={{ fontWeight: 'bold', color: '#f87171' }}>Selected Alert: </span>
                 <span style={{ color: '#e2e8f0' }}>{selectedReport.type} reported by {selectedReport.reporterName} ({selectedReport.time})</span>
               </div>
@@ -437,7 +437,7 @@ const CivicAuthorityDashboard = () => {
         <div className="grid-panel" style={{ overflowX: 'auto', backgroundColor: '#1e1e2d', borderRadius: '8px', padding: '1rem' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', color: '#fff' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(0,0,0,0.1)', color: 'rgba(0,0,0,0.6)' }}>
+              <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.8)' }}>
                 <th style={{ padding: '0.75rem' }}>Alert ID</th>
                 <th style={{ padding: '0.75rem' }}>Type</th>
                 <th style={{ padding: '0.75rem' }}>Reporter</th>
@@ -464,7 +464,7 @@ const CivicAuthorityDashboard = () => {
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan="6" style={{ padding: '2rem', textAlign: 'center', color: 'rgba(0,0,0,0.4)' }}>No alerts found in the region.</td>
+                  <td colSpan="6" style={{ padding: '2rem', textAlign: 'center', color: 'rgba(255,255,255,0.5)' }}>No alerts found in the region.</td>
                 </tr>
               )}
             </tbody>
@@ -482,7 +482,7 @@ const CivicAuthorityDashboard = () => {
               <Trash2 color="#ef4444" size={24} />
               <h3 style={{ margin: 0, color: '#f87171' }}>Remove Alert</h3>
             </div>
-            <p style={{ color: 'rgba(0,0,0,0.7)', fontSize: '0.9rem', marginBottom: '1rem' }}>
+            <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem', marginBottom: '1rem' }}>
               Before removing this alert from the civic database, please provide a classification reason for auditing purposes.
             </p>
             <div style={{ marginBottom: '1rem' }}>
@@ -501,7 +501,7 @@ const CivicAuthorityDashboard = () => {
               <textarea className="civic-textarea" style={{ width: '100%', minHeight: '80px' }} value={deleteDetails} onChange={e => setDeleteDetails(e.target.value)} placeholder="Provide contextual notes regarding this removal..." />
             </div>
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
-              <button className="export-btn" style={{ background: 'transparent', border: '1px solid rgba(0,0,0,0.2)' }} onClick={() => { setDeletingReportId(null); setDeleteReason(''); setDeleteDetails(''); }}>Cancel</button>
+              <button className="export-btn" style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.2)' }} onClick={() => { setDeletingReportId(null); setDeleteReason(''); setDeleteDetails(''); }}>Cancel</button>
               <button className="broadcast-btn" style={{ width: 'auto', background: deleteReason ? '#ef4444' : 'rgba(239,68,68,0.5)', cursor: deleteReason ? 'pointer' : 'not-allowed' }} disabled={!deleteReason} onClick={() => confirmDelete(deletingReportId)}>Confirm Remove</button>
             </div>
           </div>

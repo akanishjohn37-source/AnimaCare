@@ -6,15 +6,82 @@ import { useAuth } from '../../context/AuthContext';
 import './Dashboard.css';
 
 const Dashboard = () => {
-  const { user, authFetch } = useAuth();
+  const { user, setUser, authFetch } = useAuth();
   const navigate = useNavigate();
   const [pets, setPets] = useState([]);
   const [livestocks, setLivestocks] = useState([]);
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('pets'); // 'pets' or 'livestocks'
+  
+  const [showLocationModal, setShowLocationModal] = useState(false);
+  const [editLatitude, setEditLatitude] = useState(user?.latitude || '');
+  const [editLongitude, setEditLongitude] = useState(user?.longitude || '');
+  const [savingLocation, setSavingLocation] = useState(false);
+  const [locationError, setLocationError] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      setEditLatitude(user.latitude || '');
+      setEditLongitude(user.longitude || '');
+    }
+  }, [user]);
+
+  const handleUpdateLocation = async (e) => {
+    e.preventDefault();
+    if (!editLatitude || !editLongitude) {
+      setLocationError("Latitude and longitude coordinates are mandatory.");
+      return;
+    }
+    setSavingLocation(true);
+    setLocationError('');
+    try {
+      const res = await authFetch('http://localhost:8000/api/auth/me/', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          latitude: parseFloat(editLatitude),
+          longitude: parseFloat(editLongitude),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setUser(data);
+        setShowLocationModal(false);
+      } else {
+        setLocationError(data.latitude || data.error || "Failed to update location.");
+      }
+    } catch (err) {
+      console.error(err);
+      setLocationError("An error occurred. Please try again.");
+    } finally {
+      setSavingLocation(false);
+    }
+  };
+
+  const detectUserLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setEditLatitude(position.coords.latitude.toFixed(6));
+        setEditLongitude(position.coords.longitude.toFixed(6));
+      },
+      (error) => {
+        alert("Unable to retrieve location: " + error.message);
+      }
+    );
+  };
   const [alerts, setAlerts] = useState([]);
   const [selectedAlert, setSelectedAlert] = useState(null);
+  const [hiddenAlertIds, setHiddenAlertIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('hidden_alert_ids')) || [];
+    } catch {
+      return [];
+    }
+  });
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -80,13 +147,35 @@ const Dashboard = () => {
   };
 
   const handleClearFinishedApps = async () => {
-    const finishedApps = applications.filter(a => a.status === 'Cancelled' || a.status === 'Rejected');
+    const finishedApps = applications.filter(a => a.status === 'Cancelled' || a.status === 'Rejected' || a.status === 'Accepted');
     if (finishedApps.length === 0) return;
     if (!window.confirm("Are you sure you want to clear these application records?")) return;
     try {
-      await Promise.all(finishedApps.map(app => authFetch(`http://localhost:8000/api/shelter/applications/${app.id}/`, { method: 'DELETE' })));
-      setApplications(applications.filter(a => a.status !== 'Cancelled' && a.status !== 'Rejected'));
+      await Promise.all(finishedApps.map(app => authFetch(`http://localhost:8000/api/shelter/applications/${app.id}/`, { method: 'DELETE' }).catch(err => console.error(err))));
     } catch (err) { console.error("Clear apps error", err); }
+    setApplications(applications.filter(a => a.status !== 'Cancelled' && a.status !== 'Rejected' && a.status !== 'Accepted'));
+  };
+
+  const handleClearSingleApp = async (appId) => {
+    if (!window.confirm("Are you sure you want to clear this application record?")) return;
+    try {
+      await authFetch(`http://localhost:8000/api/shelter/applications/${appId}/`, { method: 'DELETE' });
+    } catch (err) { console.error("Clear single app error", err); }
+    setApplications(applications.filter(a => a.id !== appId));
+  };
+
+  const handleHideAlert = (alertId) => {
+    const updated = [...hiddenAlertIds, alertId];
+    setHiddenAlertIds(updated);
+    localStorage.setItem('hidden_alert_ids', JSON.stringify(updated));
+  };
+
+  const handleClearResolvedAlerts = () => {
+    if (!window.confirm("Are you sure you want to clear all resolved alerts?")) return;
+    const resolvedIds = alerts.filter(a => a.status === 'Resolved').map(a => a.id);
+    const updated = Array.from(new Set([...hiddenAlertIds, ...resolvedIds]));
+    setHiddenAlertIds(updated);
+    localStorage.setItem('hidden_alert_ids', JSON.stringify(updated));
   };
 
   const handleAcceptAdoption = async (appId) => {
@@ -146,14 +235,35 @@ const Dashboard = () => {
   const hasAnimals = pets.length > 0 || livestocks.length > 0;
 
   return (
-    <motion.div initial="hidden" animate="visible" variants={containerVariants}>
+    <motion.div initial="hidden" animate="visible" variants={containerVariants} className="dashboard-page">
       <div className="page-header" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '1rem' }}>
         <div>
           <h1 className="page-title gradient-text">Welcome back, {user?.first_name || 'Citizen'}</h1>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', margin: '0.2rem 0 0.5rem 0' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', margin: '0.2rem 0 0.5rem 0', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '0.78rem', background: 'rgba(32, 125, 255, 0.08)', border: '1px solid rgba(32, 125, 255, 0.2)', color: '#207dff', padding: '0.2rem 0.65rem', borderRadius: 20, fontWeight: 700 }}>
               📍 Local Body: {user?.zone || 'Kollam Corporation'}
             </span>
+            <span style={{ fontSize: '0.78rem', background: 'rgba(34, 211, 238, 0.08)', border: '1px solid rgba(34, 211, 238, 0.2)', color: '#22d3ee', padding: '0.2rem 0.65rem', borderRadius: 20, fontWeight: 700 }}>
+              🌐 Coordinates: {user?.latitude && user?.longitude ? `${user.latitude}, ${user.longitude}` : 'Not Set'}
+            </span>
+            <button 
+              onClick={() => setShowLocationModal(true)}
+              style={{
+                fontSize: '0.75rem',
+                background: 'rgba(74, 222, 128, 0.1)',
+                border: '1px solid rgba(74, 222, 128, 0.3)',
+                color: '#4ade80',
+                padding: '0.2rem 0.65rem',
+                borderRadius: 20,
+                fontWeight: 700,
+                cursor: 'pointer',
+                transition: 'background 0.2s'
+              }}
+              onMouseEnter={(e) => e.target.style.background = 'rgba(74, 222, 128, 0.2)'}
+              onMouseLeave={(e) => e.target.style.background = 'rgba(74, 222, 128, 0.1)'}
+            >
+              ✏️ Update Location
+            </button>
           </div>
           <p className="page-subtitle">Manage your digital profiles, adoptions, and monitor active alerts.</p>
         </div>
@@ -281,7 +391,7 @@ const Dashboard = () => {
           <motion.div variants={itemVariants} className="glass-panel dashboard-card">
             <div className="card-header">
               <h2><Clock size={20} className="icon-accent" /> Adoption Status</h2>
-              {applications.some(a => a.status === 'Cancelled' || a.status === 'Rejected') && (
+              {applications.some(a => a.status === 'Cancelled' || a.status === 'Rejected' || a.status === 'Accepted') && (
                 <button onClick={handleClearFinishedApps} className="btn btn-secondary btn-sm" style={{ fontSize: '0.65rem', padding: '0.2rem 0.6rem' }}>Clear Finished</button>
               )}
             </div>
@@ -297,6 +407,9 @@ const Dashboard = () => {
                         </span>
                         {(app.status === 'Pending' || app.status === 'Under Review') && (
                           <button onClick={() => handleCancelAdoption(app.id)} className="action-btn" style={{ color: 'var(--text-tertiary)', padding: '2px' }} title="Cancel Application"><X size={14} /></button>
+                        )}
+                        {(app.status === 'Cancelled' || app.status === 'Rejected' || app.status === 'Accepted') && (
+                          <button onClick={() => handleClearSingleApp(app.id)} className="action-btn" style={{ color: 'var(--text-tertiary)', padding: '2px' }} title="Clear Record"><X size={14} /></button>
                         )}
                       </div>
                     </div>
@@ -335,10 +448,19 @@ const Dashboard = () => {
           <motion.div variants={itemVariants} className="glass-panel dashboard-card">
             <div className="card-header">
               <h2><AlertTriangle size={20} className="icon-danger" /> Recent Alerts</h2>
+              {alerts.filter(a => !hiddenAlertIds.includes(a.id)).some(a => a.status === 'Resolved') && (
+                <button 
+                  onClick={handleClearResolvedAlerts} 
+                  className="btn btn-secondary btn-sm" 
+                  style={{ fontSize: '0.65rem', padding: '0.2rem 0.6rem' }}
+                >
+                  Clear Resolved
+                </button>
+              )}
             </div>
             <div className="alerts-list" style={{ padding: '1rem', minHeight: '100px' }}>
-              {alerts.length > 0 ? (
-                alerts.map(alert => {
+              {alerts.filter(a => !hiddenAlertIds.includes(a.id)).length > 0 ? (
+                alerts.filter(a => !hiddenAlertIds.includes(a.id)).map(alert => {
                   const isOwnReport = alert.reporter === user?.id;
                   return (
                     <div 
@@ -370,9 +492,22 @@ const Dashboard = () => {
                         <span style={{ fontWeight: '700', fontSize: '0.85rem', color: '#fff' }}>
                           {alert.animal_description.split(':')[0] || 'SOS Alert'}
                         </span>
-                        <span className={`badge ${alert.status === 'Resolved' ? 'badge-success' : alert.status === 'Accepted' ? 'badge-warning' : 'badge-danger'}`} style={{ fontSize: '0.65rem' }}>
-                          {alert.status}
-                        </span>
+                        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                          <span className={`badge ${alert.status === 'Resolved' ? 'badge-success' : alert.status === 'Accepted' ? 'badge-warning' : 'badge-danger'}`} style={{ fontSize: '0.65rem' }}>
+                            {alert.status}
+                          </span>
+                          <button 
+                            onClick={(e) => { 
+                              e.stopPropagation(); 
+                              handleHideAlert(alert.id); 
+                            }} 
+                            className="action-btn" 
+                            style={{ color: 'var(--text-tertiary)', padding: '2px', display: 'flex', alignItems: 'center', justifyContent: 'center' }} 
+                            title="Clear Alert"
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
                       </div>
                       <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', margin: 0 }}>
                         {alert.animal_description.substring(alert.animal_description.indexOf(':') + 1 || 0).trim() || alert.animal_description}
@@ -535,6 +670,131 @@ const Dashboard = () => {
                 Close Tracking
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {showLocationModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)',
+          display: 'flex', justifyContent: 'center', alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95))',
+            border: '1px solid rgba(255,255,255,0.1)',
+            padding: '2rem',
+            borderRadius: '16px',
+            width: '100%',
+            maxWidth: '450px',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)',
+            position: 'relative'
+          }}>
+            <button 
+              onClick={() => setShowLocationModal(false)}
+              style={{
+                position: 'absolute', top: '16px', right: '16px',
+                background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.4)',
+                cursor: 'pointer', transition: 'color 0.2s'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.color = '#fff'}
+              onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.4)'}
+            >
+              <X size={20} />
+            </button>
+
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#fff', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              🌐 Update Profile Geolocation
+            </h3>
+            <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem', marginBottom: '20px' }}>
+              Your coordinate markers are integrated into the civic surveillance and disease alert architecture, allowing for automated, zone-based public health notifications.
+            </p>
+
+            {locationError && (
+              <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', padding: '10px', borderRadius: '8px', fontSize: '0.8rem', marginBottom: '16px' }}>
+                ⚠️ {locationError}
+              </div>
+            )}
+
+            <form onSubmit={handleUpdateLocation} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 'bold', color: 'rgba(255,255,255,0.8)' }}>Latitude</label>
+                <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '0px 12px' }}>
+                  <MapPin size={15} style={{ color: 'rgba(255,255,255,0.4)', marginRight: '8px' }} />
+                  <input 
+                    type="number" 
+                    step="any" 
+                    value={editLatitude}
+                    onChange={(e) => setEditLatitude(e.target.value)}
+                    style={{ background: 'transparent', border: 'none', color: '#fff', outline: 'none', width: '100%', padding: '10px 0', fontSize: '0.9rem' }}
+                    placeholder="e.g. 8.8932"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 'bold', color: 'rgba(255,255,255,0.8)' }}>Longitude</label>
+                <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '0px 12px' }}>
+                  <MapPin size={15} style={{ color: 'rgba(255,255,255,0.4)', marginRight: '8px' }} />
+                  <input 
+                    type="number" 
+                    step="any" 
+                    value={editLongitude}
+                    onChange={(e) => setEditLongitude(e.target.value)}
+                    style={{ background: 'transparent', border: 'none', color: '#fff', outline: 'none', width: '100%', padding: '10px 0', fontSize: '0.9rem' }}
+                    placeholder="e.g. 76.6141"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                <button 
+                  type="button" 
+                  onClick={detectUserLocation}
+                  style={{
+                    flex: 1,
+                    background: 'rgba(34, 211, 238, 0.1)',
+                    border: '1px solid rgba(34, 211, 238, 0.3)',
+                    color: '#22d3ee',
+                    padding: '10px',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                    fontWeight: 'bold',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    transition: 'background 0.2s'
+                  }}
+                  onMouseEnter={(e) => e.target.style.background = 'rgba(34, 211, 238, 0.2)'}
+                  onMouseLeave={(e) => e.target.style.background = 'rgba(34, 211, 238, 0.1)'}
+                >
+                  <MapPin size={14} /> Detect Location
+                </button>
+                <button 
+                  type="submit" 
+                  disabled={savingLocation}
+                  style={{
+                    flex: 1,
+                    background: 'var(--primary)',
+                    color: '#fff',
+                    border: 'none',
+                    padding: '10px',
+                    borderRadius: '8px',
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                    fontWeight: 'bold',
+                    transition: 'opacity 0.2s'
+                  }}
+                >
+                  {savingLocation ? "Saving..." : "Save Location"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

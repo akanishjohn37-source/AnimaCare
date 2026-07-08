@@ -182,7 +182,7 @@ const Navbar = () => {
           {/* Notifications */}
           <div className="nav-profile-wrap" onBlur={() => setTimeout(() => setNotifOpen(false), 200)}>
             <button className="nav-profile-btn" style={{ padding: '0.5rem' }} onClick={() => setNotifOpen(!notifOpen)}>
-               <Bell size={20} color={unreadCount > 0 ? '#f59e0b' : 'rgba(0,0,0,0.6)'} />
+               <Bell size={20} color={unreadCount > 0 ? '#f59e0b' : 'var(--text-secondary)'} />
                {unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}
             </button>
             {notifOpen && (
@@ -195,15 +195,15 @@ const Navbar = () => {
                 </div>
                 <div className="notif-list" style={{ maxHeight: '300px', overflowY: 'auto' }}>
                    {notifications.length > 0 ? (
-                     notifications.map(n => (
-                       <div key={n.id} onClick={() => !n.is_read && markRead(n.id)} className={`notif-item ${!n.is_read ? 'unread' : ''}`} style={{ padding: '0.8rem', borderBottom: '1px solid rgba(0,0,0,0.05)', cursor: 'pointer', transition: 'background 0.2s' }}>
-                          <p style={{ margin: 0, fontWeight: 'bold', fontSize: '0.85rem' }}>{n.title}</p>
-                          <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: 'rgba(0,0,0,0.4)', lineHeight: 1.4 }}>{n.message}</p>
-                          <span style={{ fontSize: '0.65rem', color: 'rgba(0,0,0,0.2)' }}>{new Date(n.created_at).toLocaleString()}</span>
-                       </div>
-                     ))
+                      notifications.map(n => (
+                        <div key={n.id} onClick={() => !n.is_read && markRead(n.id)} className={`notif-item ${!n.is_read ? 'unread' : ''}`} style={{ padding: '0.8rem 0.8rem 0.8rem 1.25rem', borderBottom: '1px solid var(--glass-border)', cursor: 'pointer', transition: 'background 0.2s', position: 'relative' }}>
+                           <p style={{ margin: 0, fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--text-primary)' }}>{n.title}</p>
+                           <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>{n.message}</p>
+                           <span style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)' }}>{new Date(n.created_at).toLocaleString()}</span>
+                        </div>
+                      ))
                    ) : (
-                     <p style={{ padding: '1.5rem', textAlign: 'center', color: 'rgba(0,0,0,0.3)', fontSize: '0.8rem' }}>No notifications</p>
+                     <p style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '0.8rem' }}>No notifications</p>
                    )}
                 </div>
               </div>

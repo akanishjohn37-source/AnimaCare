@@ -46,6 +46,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'username', 'email', 'first_name', 'last_name',
             'password', 'confirm_password', 'role', 'phone_number', 'address', 'zone',
+            'latitude', 'longitude',
             'veterinarian_profile', 'shelter_profile', 'civic_profile', 'farm_locations',
         ]
 
@@ -56,6 +57,10 @@ class RegisterSerializer(serializers.ModelSerializer):
         role = data.get('role', 'citizen')
         if role not in dict(User.ROLE_CHOICES):
             raise serializers.ValidationError({"role": "Invalid role selected."})
+
+        if role == 'citizen':
+            if 'latitude' not in data or 'longitude' not in data or data['latitude'] is None or data['longitude'] is None:
+                raise serializers.ValidationError({"latitude": "Latitude and longitude coordinates are mandatory for citizen profiles."})
 
         # Admins cannot self-register through public API
         if role == 'admin':
@@ -176,7 +181,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'username', 'email', 'first_name', 'last_name', 'full_name',
             'role', 'role_display', 'account_status', 'status_display',
-            'phone_number', 'address', 'zone', 'profile_picture',
+            'phone_number', 'address', 'zone', 'latitude', 'longitude', 'profile_picture',
             'date_joined', 'approved_at',
             'veterinarian_profile', 'shelter_profile', 'civic_profile',
             'farm_locations',
@@ -216,6 +221,7 @@ class UserAdminSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'username', 'email', 'full_name', 'role', 'role_display',
             'account_status', 'status_display', 'phone_number', 'zone',
+            'latitude', 'longitude',
             'date_joined', 'approval_note', 'approved_at',
             'veterinarian_profile', 'shelter_profile', 'civic_profile',
         ]

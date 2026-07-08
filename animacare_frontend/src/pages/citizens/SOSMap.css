@@ -25,7 +25,7 @@
 .map-placeholder {
   position: relative;
   height: 450px;
-  background: #f8f9fd;
+  background: var(--bg-tertiary);
 }
 
 .map-img-bg {
@@ -61,7 +61,8 @@
 
 .map-controls {
   padding: 1.5rem;
-  background: rgba(0,0,0,0.05);
+  background: var(--bg-tertiary);
+  border-top: 1px solid var(--glass-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -80,14 +81,14 @@
   margin-bottom: 1.5rem;
   font-size: 1.25rem;
   font-weight: 700;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid var(--glass-border);
   padding-bottom: 0.5rem;
-  color: rgba(0, 0, 0, 0.8);
+  color: var(--text-primary);
 }
 
 .photo-upload-box {
-  border: 2px dashed rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
+  border: 2px dashed var(--glass-border);
+  border-radius: var(--radius-md);
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -96,13 +97,13 @@
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.3s;
-  background: #f8f9fd;
+  background: var(--bg-tertiary);
 }
 
 .photo-upload-box:hover {
   border-color: var(--accent-primary);
-  color: var(--accent-primary);
-  background: rgba(0, 189, 86, 0.03);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
 }
 
 .disclaimer {
