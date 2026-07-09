@@ -421,3 +421,24 @@
     margin-bottom: 3px !important;
   }
 }
+
+/* Gallery Hover and Utility Styles */
+.gallery-item-container:hover .gallery-hover-overlay {
+  opacity: 1 !important;
+}
+
+.action-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.action-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+}

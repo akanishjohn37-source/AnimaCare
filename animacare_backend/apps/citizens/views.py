@@ -9,8 +9,14 @@ from PIL import Image
 import os
 import json
 from django.conf import settings
-from .models import SOSAlert, Pet, Livestock, RescueUpdate
-from .serializers import SOSAlertSerializer, PetSerializer, LivestockSerializer, RescueUpdateSerializer
+from .models import (
+    SOSAlert, Pet, Livestock, RescueUpdate,
+    PetInsurance, PetGallery, MedicationSchedule, EmergencyContact
+)
+from .serializers import (
+    SOSAlertSerializer, PetSerializer, LivestockSerializer, RescueUpdateSerializer,
+    PetInsuranceSerializer, PetGallerySerializer, MedicationScheduleSerializer, EmergencyContactSerializer
+)
 from apps.shelter.models import Shelter
 
 def get_municipality_from_coords(lat, lng):
@@ -645,3 +651,103 @@ class AIImageBreedAnalysisView(APIView):
             }, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({"error": f"Invalid image format: {str(e)}"}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class PetInsuranceViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated]
+    serializer_class = PetInsuranceSerializer
+    queryset = PetInsurance.objects.all()
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['pet', 'livestock']
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.queryset.none()
+        user = self.request.user
+        if user.role in ['veterinarian', 'admin']:
+            return self.queryset.all()
+        from django.db.models import Q
+        return self.queryset.filter(Q(pet__owner=user) | Q(livestock__owner=user))
+
+    def perform_create(self, serializer):
+        from rest_framework.exceptions import PermissionDenied
+        user = self.request.user
+        pet = serializer.validated_data.get('pet')
+        livestock = serializer.validated_data.get('livestock')
+        if user.role != 'admin':
+            if pet and pet.owner != user:
+                raise PermissionDenied("You do not own this pet.")
+            if livestock and livestock.owner != user:
+                raise PermissionDenied("You do not own this livestock.")
+        serializer.save()
+
+
+class PetGalleryViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated]
+    serializer_class = PetGallerySerializer
+    queryset = PetGallery.objects.all()
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['pet', 'livestock']
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.queryset.none()
+        user = self.request.user
+        if user.role in ['veterinarian', 'admin']:
+            return self.queryset.all()
+        from django.db.models import Q
+        return self.queryset.filter(Q(pet__owner=user) | Q(livestock__owner=user))
+
+    def perform_create(self, serializer):
+        from rest_framework.exceptions import PermissionDenied
+        user = self.request.user
+        pet = serializer.validated_data.get('pet')
+        livestock = serializer.validated_data.get('livestock')
+        if user.role != 'admin':
+            if pet and pet.owner != user:
+                raise PermissionDenied("You do not own this pet.")
+            if livestock and livestock.owner != user:
+                raise PermissionDenied("You do not own this livestock.")
+        serializer.save()
+
+
+class MedicationScheduleViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated]
+    serializer_class = MedicationScheduleSerializer
+    queryset = MedicationSchedule.objects.all()
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['pet', 'livestock']
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.queryset.none()
+        user = self.request.user
+        if user.role in ['veterinarian', 'admin']:
+            return self.queryset.all()
+        from django.db.models import Q
+        return self.queryset.filter(Q(pet__owner=user) | Q(livestock__owner=user))
+
+    def perform_create(self, serializer):
+        from rest_framework.exceptions import PermissionDenied
+        user = self.request.user
+        pet = serializer.validated_data.get('pet')
+        livestock = serializer.validated_data.get('livestock')
+        if user.role != 'admin':
+            if pet and pet.owner != user:
+                raise PermissionDenied("You do not own this pet.")
+            if livestock and livestock.owner != user:
+                raise PermissionDenied("You do not own this livestock.")
+        serializer.save()
+
+
+class EmergencyContactViewSet(viewsets.ModelViewSet):
+    permission_classes = [IsAuthenticated]
+    serializer_class = EmergencyContactSerializer
+    queryset = EmergencyContact.objects.all()
+
+    def get_queryset(self):
+        return EmergencyContact.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+

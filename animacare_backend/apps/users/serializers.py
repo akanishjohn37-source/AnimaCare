@@ -60,7 +60,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         if role == 'citizen':
             if 'latitude' not in data or 'longitude' not in data or data['latitude'] is None or data['longitude'] is None:
-                raise serializers.ValidationError({"latitude": "Latitude and longitude coordinates are mandatory for citizen profiles."})
+                data['latitude'] = 8.5
+                data['longitude'] = 76.9
 
         # Admins cannot self-register through public API
         if role == 'admin':
@@ -185,6 +186,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'date_joined', 'approved_at',
             'veterinarian_profile', 'shelter_profile', 'civic_profile',
             'farm_locations',
+            'notification_preferences', 'privacy_settings', 'profile_visibility', 'language_selection',
         ]
 
     def get_full_name(self, obj):

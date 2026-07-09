@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, Clock, Heart, AlertTriangle, ArrowRight, FileText, Trash2, X, Edit2, PlusCircle, Activity, MapPin, Building, CheckCircle } from 'lucide-react';
+import { Shield, Clock, Heart, AlertTriangle, ArrowRight, FileText, Trash2, X, Edit2, PlusCircle, Activity, MapPin, Building, CheckCircle, Calendar, Phone, DollarSign, Syringe, Plus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import './Dashboard.css';
@@ -19,6 +19,16 @@ const Dashboard = () => {
   const [editLongitude, setEditLongitude] = useState(user?.longitude || '');
   const [savingLocation, setSavingLocation] = useState(false);
   const [locationError, setLocationError] = useState('');
+
+  // Enterprise Widget States
+  const [medications, setMedications] = useState([]);
+  const [insurance, setInsurance] = useState([]);
+  const [emergencyContacts, setEmergencyContacts] = useState([]);
+  const [vaccinationSchedules, setVaccinationSchedules] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [showAddContactModal, setShowAddContactModal] = useState(false);
+  const [contactForm, setContactForm] = useState({ name: '', relationship: '', phone_number: '', email: '', address: '' });
+  const [submittingContact, setSubmittingContact] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -86,11 +96,19 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const [petsRes, livestockRes, appsRes, alertsRes] = await Promise.all([
-          authFetch('http://localhost:8000/api/citizens/pets/'),
-          authFetch('http://localhost:8000/api/citizens/livestocks/'),
-          authFetch('http://localhost:8000/api/shelter/applications/'),
-          authFetch('http://localhost:8000/api/citizens/sos/')
+        const [
+          petsRes, livestockRes, appsRes, alertsRes,
+          medsRes, insRes, contactsRes, vaccRes, apptsRes
+        ] = await Promise.all([
+          authFetch('http://localhost:8000/api/citizens/pets/').catch(err => ({ ok: false })),
+          authFetch('http://localhost:8000/api/citizens/livestocks/').catch(err => ({ ok: false })),
+          authFetch('http://localhost:8000/api/shelter/applications/').catch(err => ({ ok: false })),
+          authFetch('http://localhost:8000/api/citizens/sos/').catch(err => ({ ok: false })),
+          authFetch('http://localhost:8000/api/citizens/medications/').catch(err => ({ ok: false })),
+          authFetch('http://localhost:8000/api/citizens/insurance/').catch(err => ({ ok: false })),
+          authFetch('http://localhost:8000/api/citizens/emergency-contacts/').catch(err => ({ ok: false })),
+          authFetch('http://localhost:8000/api/clinical/vaccination-schedules/').catch(err => ({ ok: false })),
+          authFetch('http://localhost:8000/api/clinical/appointments/').catch(err => ({ ok: false })),
         ]);
 
         let fetchedPets = [];
@@ -100,6 +118,11 @@ const Dashboard = () => {
         if (livestockRes.ok) { const d = await livestockRes.json(); fetchedLivestocks = d.results || (Array.isArray(d) ? d : []); }
         if (appsRes.ok) { const d = await appsRes.json(); setApplications(d.results || (Array.isArray(d) ? d : [])); }
         if (alertsRes.ok) { const d = await alertsRes.json(); setAlerts(d.results || (Array.isArray(d) ? d : [])); }
+        if (medsRes.ok) { const d = await medsRes.json(); setMedications(d.results || (Array.isArray(d) ? d : [])); }
+        if (insRes.ok) { const d = await insRes.json(); setInsurance(d.results || (Array.isArray(d) ? d : [])); }
+        if (contactsRes.ok) { const d = await contactsRes.json(); setEmergencyContacts(d.results || (Array.isArray(d) ? d : [])); }
+        if (vaccRes.ok) { const d = await vaccRes.json(); setVaccinationSchedules(d.results || (Array.isArray(d) ? d : [])); }
+        if (apptsRes.ok) { const d = await apptsRes.json(); setAppointments(d.results || (Array.isArray(d) ? d : [])); }
 
         // Filter out livestocks from pets since Pet endpoint returns all
         const livestockIds = new Set(fetchedLivestocks.map(l => l.id));
@@ -229,6 +252,30 @@ const Dashboard = () => {
     } catch (err) { console.error(err); }
   };
 
+  const handleAddContact = async (e) => {
+    e.preventDefault();
+    setSubmittingContact(true);
+    try {
+      const res = await authFetch('http://localhost:8000/api/citizens/emergency-contacts/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(contactForm),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setEmergencyContacts([...emergencyContacts, data]);
+        setShowAddContactModal(false);
+        setContactForm({ name: '', relationship: '', phone_number: '', email: '', address: '' });
+      } else {
+        alert("Failed to add emergency contact.");
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSubmittingContact(false);
+    }
+  };
+
   const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } };
   const itemVariants = { hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1 } };
 
@@ -271,6 +318,30 @@ const Dashboard = () => {
           <Link to="/pet/new?type=pet" className="btn btn-primary"><Heart size={18} /> Register Pet</Link>
           <Link to="/pet/new?type=livestock" className="btn btn-secondary"><Shield size={18} /> Register Livestock</Link>
         </div>
+      </div>
+
+      {/* Quick Action Cards */}
+      <div className="quick-actions-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', width: '100%', marginBottom: '1.5rem' }}>
+        <Link to="/appointments" className="glass-panel quick-action-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center', cursor: 'pointer', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
+          <Calendar size={28} style={{ color: 'var(--primary)' }} />
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: '#fff' }}>Book Appointment</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Schedule clinic visits</span>
+        </Link>
+        <button onClick={() => navigate('/sos')} className="glass-panel quick-action-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center', cursor: 'pointer', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', borderRadius: '12px', width: '100%' }}>
+          <AlertTriangle size={28} style={{ color: '#ef4444' }} />
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: '#fff' }}>Report SOS Alert</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Emergency dispatch request</span>
+        </button>
+        <Link to="/adopt" className="glass-panel quick-action-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center', cursor: 'pointer', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
+          <Heart size={28} style={{ color: '#10b981' }} />
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: '#fff' }}>Adoption Portal</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Adopt or foster animals</span>
+        </Link>
+        <Link to="/medical/all" className="glass-panel quick-action-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center', cursor: 'pointer', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
+          <FileText size={28} style={{ color: '#22d3ee' }} />
+          <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: '#fff' }}>Medical Records</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Passports & clinical logs</span>
+        </Link>
       </div>
 
       <div className="dashboard-grid">
@@ -384,6 +455,92 @@ const Dashboard = () => {
               </div>
             </motion.div>
           )}
+
+          {/* Pet Health Summary */}
+          {hasAnimals && (
+            <motion.div variants={itemVariants} className="glass-panel dashboard-card">
+              <div className="card-header" style={{ marginBottom: '1rem' }}>
+                <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Heart size={20} className="icon-accent" /> Pet Health Summary</h2>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', padding: '0.5rem 1rem 1.5rem 1rem' }}>
+                {pets.concat(livestocks).map(item => {
+                  const itemIns = insurance.find(ins => ins.pet === item.id || ins.livestock === item.id);
+                  const lastWeight = item.growth_weight_history && item.growth_weight_history.length > 0 
+                    ? `${item.growth_weight_history[item.growth_weight_history.length - 1].weight} kg` 
+                    : 'N/A';
+                  return (
+                    <div key={`${item.id}-${item.name}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                      <div>
+                        <h4 style={{ margin: 0, fontSize: '0.9rem', color: '#fff' }}>{item.name}</h4>
+                        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                          {item.breed || item.species || item.livestock_type} • Weight: {lastWeight}
+                        </p>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
+                          {item.microchip_info ? (
+                            <span style={{ fontSize: '0.65rem', background: 'rgba(75, 163, 227, 0.1)', color: '#207dff', padding: '2px 6px', borderRadius: '4px' }}>
+                              📟 Microchip: {item.microchip_info}
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)' }}>
+                              📟 No Microchip
+                            </span>
+                          )}
+                          {itemIns && (
+                            <span style={{ fontSize: '0.65rem', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--success)', padding: '2px 6px', borderRadius: '4px' }}>
+                              🛡️ Insured: {itemIns.provider}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'flex-end' }}>
+                        <span className={`badge ${item.health_status === 'Healthy' ? 'badge-success' : 'badge-warning'}`} style={{ fontSize: '0.68rem', padding: '2px 8px' }}>
+                          {item.health_status}
+                        </span>
+                        <span className={`badge ${item.ownership_verified ? 'badge-success' : 'badge-secondary'}`} style={{ fontSize: '0.68rem', padding: '2px 8px', background: item.ownership_verified ? undefined : 'rgba(255,255,255,0.05)' }}>
+                          {item.ownership_verified ? 'Verified Owner' : 'Pending Verification'}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {/* Recent Medical Timeline */}
+          <motion.div variants={itemVariants} className="glass-panel dashboard-card">
+            <div className="card-header" style={{ marginBottom: '1rem' }}>
+              <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Clock size={20} className="icon-accent" /> Recent Medical Timeline</h2>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', padding: '0.5rem 1rem 1.5rem 1rem' }}>
+              {appointments.filter(a => a.status === 'Completed').length === 0 ? (
+                <p style={{ color: 'var(--text-tertiary)', fontSize: '0.8rem', textAlign: 'center', margin: '1rem 0' }}>No recent completed clinical encounters.</p>
+              ) : (
+                appointments.filter(a => a.status === 'Completed').slice(0, 4).map(appt => {
+                  const name = appt.pet_detail?.name || appt.livestock_detail?.name || 'Animal';
+                  return (
+                    <div key={appt.id} style={{ display: 'flex', gap: '12px', padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(74, 222, 128, 0.1)', color: '#4ade80', flexShrink: 0 }}>
+                        <CheckCircle size={18} />
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                          <h4 style={{ margin: 0, fontSize: '0.88rem', color: '#fff' }}>Clinical Visit: {name}</h4>
+                          <span style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>{new Date(appt.date).toLocaleDateString()}</span>
+                        </div>
+                        <p style={{ margin: '2px 0 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                          Attending Vet: Dr. {appt.vet_name}
+                        </p>
+                        <p style={{ margin: '4px 0 0 0', fontSize: '0.75rem', color: 'var(--text-tertiary)', fontStyle: 'italic', background: 'rgba(0,0,0,0.15)', padding: '6px 10px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.02)' }}>
+                          Reason: {appt.reason || 'Routine Checkup'}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </motion.div>
         </div>
 
         <div className="dashboard-sidebar">
@@ -414,6 +571,17 @@ const Dashboard = () => {
                       </div>
                     </div>
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', margin: '4px 0 0' }}>Applied on: {new Date(app.timestamp).toLocaleDateString()}</p>
+                    
+                    {/* Adoption Progress Step Indicator */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '12px 0 8px 0', fontSize: '0.62rem', color: 'var(--text-tertiary)', position: 'relative', padding: '0 4px' }}>
+                      <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.06)', zIndex: 1, transform: 'translateY(-50%)' }}></div>
+                      <div style={{ position: 'absolute', top: '50%', left: 0, width: app.status === 'Accepted' ? '100%' : app.status === 'Approved' ? '75%' : app.status === 'Interview Scheduled' ? '50%' : app.status === 'Under Review' ? '25%' : '0%', height: '2px', background: 'var(--success)', zIndex: 2, transform: 'translateY(-50%)', transition: 'width 0.3s ease' }}></div>
+                      <span style={{ position: 'relative', zIndex: 3, background: '#131211', padding: '2px 4px', borderRadius: '4px', color: ['Pending', 'Under Review', 'Interview Scheduled', 'Approved', 'Accepted'].includes(app.status) ? 'var(--success)' : undefined, fontWeight: app.status === 'Pending' ? 'bold' : 'normal' }}>Submitted</span>
+                      <span style={{ position: 'relative', zIndex: 3, background: '#131211', padding: '2px 4px', borderRadius: '4px', color: ['Under Review', 'Interview Scheduled', 'Approved', 'Accepted'].includes(app.status) ? 'var(--success)' : undefined, fontWeight: app.status === 'Under Review' ? 'bold' : 'normal' }}>Review</span>
+                      <span style={{ position: 'relative', zIndex: 3, background: '#131211', padding: '2px 4px', borderRadius: '4px', color: ['Interview Scheduled', 'Approved', 'Accepted'].includes(app.status) ? 'var(--success)' : undefined, fontWeight: app.status === 'Interview Scheduled' ? 'bold' : 'normal' }}>Interview</span>
+                      <span style={{ position: 'relative', zIndex: 3, background: '#131211', padding: '2px 4px', borderRadius: '4px', color: ['Approved', 'Accepted'].includes(app.status) ? 'var(--success)' : undefined, fontWeight: app.status === 'Approved' ? 'bold' : 'normal' }}>Approved</span>
+                      <span style={{ position: 'relative', zIndex: 3, background: '#131211', padding: '2px 4px', borderRadius: '4px', color: app.status === 'Accepted' ? 'var(--success)' : undefined, fontWeight: app.status === 'Accepted' ? 'bold' : 'normal' }}>Adopted</span>
+                    </div>
                     {app.status === 'Interview Scheduled' && (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.75rem', padding: '0.5rem', background: 'var(--bg-tertiary)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(255, 126, 103, 0.2)' }}>
                         <p style={{ fontSize: '0.72rem', color: 'var(--warning)', margin: 0, fontWeight: 'bold' }}>Interview Scheduled: {app.feedback || 'At Shelter Facility'}</p>
@@ -529,6 +697,66 @@ const Dashboard = () => {
                 <div style={{ padding: '2rem 1rem', textAlign: 'center' }}>
                   <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem', margin: 0 }}>No active alerts in your zone.</p>
                 </div>
+              )}
+            </div>
+          </motion.div>
+
+          {/* SOS Status Widget */}
+          <motion.div variants={itemVariants} className="glass-panel dashboard-card">
+            <div className="card-header">
+              <h2><AlertTriangle size={20} className="icon-danger" /> My SOS Reports</h2>
+            </div>
+            <div style={{ padding: '0.5rem 1rem 1rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {alerts.filter(a => a.reporter === user?.id).length === 0 ? (
+                <p style={{ color: 'var(--text-tertiary)', fontSize: '0.8rem', textAlign: 'center', margin: '1rem 0' }}>You haven't submitted any SOS reports.</p>
+              ) : (
+                alerts.filter(a => a.reporter === user?.id).map(sos => (
+                  <div key={sos.id} onClick={() => setSelectedAlert(sos)} style={{ cursor: 'pointer', padding: '10px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontWeight: 'bold', fontSize: '0.8rem', color: '#fff' }}>SOS #{sos.id} - {sos.alert_type === 'rescue' ? 'Rescue' : 'Disease'}</span>
+                      <span className={`badge ${sos.status === 'Resolved' ? 'badge-success' : sos.status === 'Accepted' ? 'badge-warning' : 'badge-danger'}`} style={{ fontSize: '0.65rem', padding: '2px 6px' }}>
+                        {sos.status}
+                      </span>
+                    </div>
+                    <p style={{ margin: '4px 0 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sos.animal_description}</p>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '0.65rem', color: 'var(--text-tertiary)' }}>
+                      <span>📍 {sos.location}</span>
+                      <span>📅 {new Date(sos.timestamp).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </motion.div>
+
+          {/* Emergency Contacts Widget */}
+          <motion.div variants={itemVariants} className="glass-panel dashboard-card">
+            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Phone size={20} className="icon-accent" /> Emergency Contacts</h2>
+              <button onClick={() => setShowAddContactModal(true)} className="btn btn-secondary" style={{ fontSize: '0.65rem', padding: '0.2rem 0.6rem' }}>
+                <Plus size={12} style={{ marginRight: '2px' }} /> Add
+              </button>
+            </div>
+            <div style={{ padding: '0.5rem 1rem 1rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {emergencyContacts.length === 0 ? (
+                <p style={{ color: 'var(--text-tertiary)', fontSize: '0.8rem', textAlign: 'center', margin: '0.5rem 0' }}>No emergency contacts registered.</p>
+              ) : (
+                emergencyContacts.map(contact => (
+                  <div key={contact.id} style={{ padding: '10px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', fontSize: '0.8rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', color: '#fff', marginBottom: '4px' }}>
+                      <span>{contact.name}</span>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--secondary)' }}>{contact.relationship}</span>
+                    </div>
+                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>
+                      📞 {contact.phone_number} {contact.email && ` • 📧 ${contact.email}`}
+                    </div>
+                    {contact.address && (
+                      <div style={{ color: 'var(--text-tertiary)', fontSize: '0.7rem', marginTop: '2px' }}>
+                        📍 {contact.address}
+                      </div>
+                    )}
+                  </div>
+                ))
               )}
             </div>
           </motion.div>
@@ -794,6 +1022,109 @@ const Dashboard = () => {
                   {savingLocation ? "Saving..." : "Save Location"}
                 </button>
               </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Emergency Contact Modal */}
+      {showAddContactModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)',
+          display: 'flex', justifyContent: 'center', alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div className="glass-panel" style={{
+            padding: '2rem',
+            width: '100%',
+            maxWidth: '450px',
+            position: 'relative',
+            background: 'var(--glass-bg)',
+            border: '1px solid var(--glass-border)',
+          }}>
+            <button 
+              onClick={() => setShowAddContactModal(false)}
+              style={{
+                position: 'absolute', top: '16px', right: '16px',
+                background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.4)',
+                cursor: 'pointer'
+              }}
+            >
+              <X size={20} />
+            </button>
+
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#fff', marginBottom: '1.5rem' }}>
+              📞 Add Emergency Contact
+            </h3>
+
+            <form onSubmit={handleAddContact} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Name</label>
+                <input 
+                  type="text" 
+                  className="form-control" 
+                  value={contactForm.name}
+                  onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                  style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '10px', borderRadius: '8px' }}
+                  required
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Relationship (e.g. Vet, Clinic, Neighbor)</label>
+                <input 
+                  type="text" 
+                  className="form-control" 
+                  value={contactForm.relationship}
+                  onChange={(e) => setContactForm({ ...contactForm, relationship: e.target.value })}
+                  style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '10px', borderRadius: '8px' }}
+                  required
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Phone Number</label>
+                <input 
+                  type="tel" 
+                  className="form-control" 
+                  value={contactForm.phone_number}
+                  onChange={(e) => setContactForm({ ...contactForm, phone_number: e.target.value })}
+                  style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '10px', borderRadius: '8px' }}
+                  required
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Email (Optional)</label>
+                <input 
+                  type="email" 
+                  className="form-control" 
+                  value={contactForm.email}
+                  onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                  style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '10px', borderRadius: '8px' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>Address (Optional)</label>
+                <textarea 
+                  className="form-control" 
+                  rows="2"
+                  value={contactForm.address}
+                  onChange={(e) => setContactForm({ ...contactForm, address: e.target.value })}
+                  style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '10px', borderRadius: '8px', resize: 'none' }}
+                />
+              </div>
+
+              <button 
+                type="submit" 
+                className="btn btn-primary" 
+                style={{ marginTop: '10px', padding: '12px' }}
+                disabled={submittingContact}
+              >
+                {submittingContact ? "Adding..." : "Add Emergency Contact"}
+              </button>
             </form>
           </div>
         </div>

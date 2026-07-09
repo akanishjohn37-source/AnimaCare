@@ -271,3 +271,119 @@ class Section3_CitizensTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         # Only 1 unresolved
         self.assertEqual(len(response.json()), 1)
+
+    def test_15_pet_insurance_crud(self):
+        """Test pet insurance CRUD operations and owner-based isolation."""
+        from apps.citizens.models import Pet
+        # Create a pet
+        pet = Pet.objects.create(owner=self.citizen, name='Buddy', species='Dog')
+        pet2 = Pet.objects.create(owner=self.citizen2, name='Whiskers', species='Cat')
+
+        # Citizen 1 registers insurance for Buddy
+        response = self.client.post('/api/citizens/insurance/', {
+            'pet': pet.id,
+            'provider': 'PetCare Corp',
+            'policy_number': 'PC-12345',
+            'coverage_details': 'Accident and Illness coverage',
+        }, format='json', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        ins_id = response.json()['id']
+
+        # Citizen 1 tries to register insurance for Whiskers (owned by Citizen 2) -> should fail (403 Forbidden)
+        fail_resp = self.client.post('/api/citizens/insurance/', {
+            'pet': pet2.id,
+            'provider': 'Fake Provider',
+            'policy_number': 'FAKE-000',
+        }, format='json', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(fail_resp.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Citizen 2 should not see Citizen 1's insurance
+        list_resp = self.client.get('/api/citizens/insurance/', HTTP_AUTHORIZATION=f'Bearer {self.citizen2_token}')
+        self.assertEqual(list_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_resp.json()['results']), 0)
+
+        # Citizen 1 deletes their own insurance record
+        del_resp = self.client.delete(f'/api/citizens/insurance/{ins_id}/', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(del_resp.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_16_pet_gallery_crud(self):
+        """Test pet gallery CRUD operations and owner-based isolation."""
+        from apps.citizens.models import Pet
+        pet = Pet.objects.create(owner=self.citizen, name='Buddy', species='Dog')
+
+        # Add image to gallery
+        response = self.client.post('/api/citizens/gallery/', {
+            'pet': pet.id,
+            'image_url': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+            'caption': 'Puppy days',
+        }, format='json', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        item_id = response.json()['id']
+
+        # List gallery items
+        list_resp = self.client.get('/api/citizens/gallery/', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(list_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_resp.json()['results']), 1)
+        self.assertEqual(list_resp.json()['results'][0]['caption'], 'Puppy days')
+
+        # Delete gallery item
+        del_resp = self.client.delete(f'/api/citizens/gallery/{item_id}/', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(del_resp.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_17_medication_schedule_crud(self):
+        """Test medication schedule CRUD operations and owner-based isolation."""
+        from apps.citizens.models import Pet
+        pet = Pet.objects.create(owner=self.citizen, name='Buddy', species='Dog')
+
+        # Schedule medication
+        response = self.client.post('/api/citizens/medications/', {
+            'pet': pet.id,
+            'medication_name': 'Amoxicillin',
+            'dosage': '250mg',
+            'frequency': 'Twice Daily',
+            'start_date': '2026-07-09',
+            'end_date': '2026-07-16',
+            'time': '08:00:00',
+        }, format='json', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        sched_id = response.json()['id']
+
+        # List medication schedule
+        list_resp = self.client.get('/api/citizens/medications/', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(list_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_resp.json()['results']), 1)
+        self.assertEqual(list_resp.json()['results'][0]['medication_name'], 'Amoxicillin')
+
+        # Delete medication schedule
+        del_resp = self.client.delete(f'/api/citizens/medications/{sched_id}/', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(del_resp.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_18_emergency_contact_crud(self):
+        """Test emergency contact CRUD operations and owner isolation."""
+        # Create emergency contact
+        response = self.client.post('/api/citizens/emergency-contacts/', {
+            'name': 'John Doe',
+            'relationship': 'Family Contact',
+            'phone_number': '1234567890',
+            'email': 'john@example.com',
+            'address': '456 Neighbor Ave',
+        }, format='json', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        contact_id = response.json()['id']
+
+        # Citizen 2 should not see Citizen 1's emergency contacts
+        list_resp = self.client.get('/api/citizens/emergency-contacts/', HTTP_AUTHORIZATION=f'Bearer {self.citizen2_token}')
+        self.assertEqual(list_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_resp.json()['results']), 0)
+
+        # Citizen 1 lists contact
+        list_resp_1 = self.client.get('/api/citizens/emergency-contacts/', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(list_resp_1.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_resp_1.json()['results']), 1)
+        self.assertEqual(list_resp_1.json()['results'][0]['name'], 'John Doe')
+
+        # Delete emergency contact
+        del_resp = self.client.delete(f'/api/citizens/emergency-contacts/{contact_id}/', HTTP_AUTHORIZATION=f'Bearer {self.citizen_token}')
+        self.assertEqual(del_resp.status_code, status.HTTP_204_NO_CONTENT)
+
+

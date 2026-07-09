@@ -1,5 +1,8 @@
 from rest_framework import serializers
-from .models import SOSAlert, Pet, Livestock, RescueUpdate
+from .models import (
+    SOSAlert, Pet, Livestock, RescueUpdate,
+    PetInsurance, PetGallery, MedicationSchedule, EmergencyContact
+)
 
 class RescueUpdateSerializer(serializers.ModelSerializer):
     author_name = serializers.CharField(source='author.username', read_only=True)
@@ -35,3 +38,29 @@ class LivestockSerializer(serializers.ModelSerializer):
         model = Livestock
         fields = '__all__'
         read_only_fields = ('owner', 'health_status')
+
+
+class PetInsuranceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PetInsurance
+        fields = '__all__'
+
+
+class PetGallerySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PetGallery
+        fields = '__all__'
+
+
+class MedicationScheduleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MedicationSchedule
+        fields = '__all__'
+
+
+class EmergencyContactSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EmergencyContact
+        fields = '__all__'
+        read_only_fields = ('owner',)
+
