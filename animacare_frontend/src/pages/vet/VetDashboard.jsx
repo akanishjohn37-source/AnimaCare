@@ -596,22 +596,13 @@ const VetDashboard = () => {
           
           const todayStr = new Date().toDateString();
           const todaysActive = allAppts
-            .filter(appt => (appt.status === 'Scheduled' || appt.status === 'Calling') && new Date(appt.date).toDateString() === todayStr)
+            .filter(appt => appt.status === 'Scheduled' && new Date(appt.date).toDateString() === todayStr)
             .sort((a, b) => {
               const diff = new Date(a.date) - new Date(b.date);
               if (diff !== 0) return diff;
               return a.id - b.id; // queue FIFO order within slot
             });
           setQueueData(todaysActive);
-
-          const callingAppt = todaysActive.find(appt => appt.status === 'Calling');
-          if (callingAppt) {
-            setCallingApptId(callingAppt.id);
-          }
-
-          const todaysSkipped = allAppts
-            .filter(appt => appt.status === 'Skipped' && new Date(appt.date).toDateString() === todayStr);
-          setSkippedList(todaysSkipped);
         }
         await fetchSlotsAndDays();
       } catch (err) {
@@ -653,10 +644,6 @@ const VetDashboard = () => {
       });
       if (res.ok) {
         alert(`Notification sent: Calling ${appt.owner_name} for ${(appt.pet_detail || appt.livestock_detail)?.name}'s appointment.`);
-        // Update local appointment status to Calling
-        const updated = { ...appt, status: 'Calling' };
-        setAppointments(prev => prev.map(a => a.id === appt.id ? updated : a));
-        setQueueData(prev => prev.map(a => a.id === appt.id ? updated : a));
       } else {
         alert("Failed to send call notification.");
       }
@@ -666,31 +653,17 @@ const VetDashboard = () => {
     }
   };
 
-  const handleSkipPatient = async (appt) => {
+  const handleSkipPatient = (appt) => {
     if (!appt) return;
-    try {
-      const res = await authFetch(`http://localhost:8000/api/clinical/appointments/${appt.id}/skip/`, {
-        method: 'POST'
-      });
-      if (res.ok) {
-        const q = new Queue(queueData);
-        const dequeued = q.dequeue();
-        if (dequeued) {
-          const updated = { ...dequeued, status: 'Skipped' };
-          setQueueData(q.getElements());
-          setSkippedList(prev => [...prev, updated]);
-          setAppointments(prev => prev.map(a => a.id === appt.id ? updated : a));
-          if (callingApptId === appt.id) {
-            setCallingApptId(null);
-          }
-          alert(`${(appt.pet_detail || appt.livestock_detail)?.name} skipped. Calling next in queue.`);
-        }
-      } else {
-        alert("Failed to skip patient.");
+    const q = new Queue(queueData);
+    const dequeued = q.dequeue();
+    if (dequeued) {
+      setQueueData(q.getElements());
+      setSkippedList(prev => [...prev, dequeued]);
+      if (callingApptId === appt.id) {
+        setCallingApptId(null);
       }
-    } catch (err) {
-      console.error(err);
-      alert("Error skipping patient.");
+      alert(`${(appt.pet_detail || appt.livestock_detail)?.name} skipped. Calling next in queue.`);
     }
   };
 

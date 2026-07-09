@@ -173,8 +173,6 @@ class Appointment(models.Model):
         ('Scheduled', 'Scheduled'),
         ('Completed', 'Completed'),
         ('Cancelled', 'Cancelled'),
-        ('Calling', 'Calling'),
-        ('Skipped', 'Skipped'),
     )
     pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name='appointments', null=True, blank=True)
     livestock = models.ForeignKey(Livestock, on_delete=models.CASCADE, related_name='appointments', null=True, blank=True)

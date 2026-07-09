@@ -97,17 +97,6 @@ const Appointments = () => {
         alert("Selected slot is invalid.");
         return;
     }
-    const isPastSlot = (slotDate, startTimeStr) => {
-      const now = new Date();
-      const [year, month, day] = slotDate.split('-').map(Number);
-      const [hour, minute] = startTimeStr.split(':').map(Number);
-      const slotTime = new Date(year, month - 1, day, hour, minute);
-      return slotTime < now;
-    };
-    if (isPastSlot(selectedSlot.date, selectedSlot.start_time)) {
-        alert("This slot's time is already over. Please select a future slot.");
-        return;
-    }
 
     try {
       const dateTime = `${selectedSlot.date}T${selectedSlot.start_time}`;
@@ -319,22 +308,9 @@ const Appointments = () => {
                            {appt.pet_detail ? appt.pet_detail.name : (appt.livestock_detail ? appt.livestock_detail.name : 'Unknown Animal')}
                            {(appt.pet_detail?.species || appt.livestock_detail?.species) ? ` (${appt.pet_detail?.species || appt.livestock_detail?.species})` : ''}
                          </h4>
-                          <span className={`badge ${
-                            appt.status === 'Completed' 
-                              ? 'badge-success' 
-                              : appt.status === 'Cancelled' 
-                                ? 'badge-secondary' 
-                                : appt.status === 'Calling'
-                                  ? 'badge-warning'
-                                  : appt.status === 'Skipped'
-                                    ? 'badge-danger'
-                                    : 'badge-primary'
-                          }`} style={{
-                            fontSize: '0.6rem',
-                            animation: appt.status === 'Calling' ? 'pulse 1.5s infinite' : 'none'
-                          }}>
-                             {appt.status}
-                          </span>
+                         <span className={`badge ${appt.status === 'Completed' ? 'badge-success' : appt.status === 'Cancelled' ? 'badge-secondary' : 'badge-primary'}`} style={{ fontSize: '0.6rem' }}>
+                            {appt.status}
+                         </span>
                       </div>
                       <p style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', margin: '2px 0' }}>Dr. {appt.vet_name}</p>
                       <p style={{ color: '#00bd56', fontSize: '0.75rem', fontWeight: 600, marginTop: '8px', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -712,17 +688,9 @@ const Appointments = () => {
                                     </div>
                                   );
                               }
-                              const isPastSlot = (slotDate, startTimeStr) => {
-                                const now = new Date();
-                                const [year, month, day] = slotDate.split('-').map(Number);
-                                const [hour, minute] = startTimeStr.split(':').map(Number);
-                                const slotTime = new Date(year, month - 1, day, hour, minute);
-                                return slotTime < now;
-                              };
                               return daySlots.map(s => {
                                 const remaining = s.max_appointments - s.booked_count;
-                                const isPast = isPastSlot(s.date, s.start_time);
-                                const isFull = remaining <= 0 || isPast;
+                                const isFull = remaining <= 0;
                                 const uniqueSlotVal = s.id.toString() + '_' + s.date;
                                 const isSelected = selectedSlotId === uniqueSlotVal;
  
@@ -730,7 +698,7 @@ const Appointments = () => {
                                   <div
                                     key={s.id}
                                     onClick={() => {
-                                      if (!isFull && !isPast) {
+                                      if (!isFull) {
                                         setSelectedSlotId(uniqueSlotVal);
                                       }
                                     }}
@@ -740,17 +708,17 @@ const Appointments = () => {
                                       textAlign: 'center',
                                       border: isSelected 
                                         ? '1px solid #4ade80' 
-                                        : (isFull || isPast) 
+                                        : isFull 
                                           ? '1px solid rgba(255, 255, 255, 0.05)' 
                                           : '1px solid var(--glass-border)',
                                       background: isSelected 
                                         ? 'rgba(74, 222, 128, 0.15)' 
-                                        : (isFull || isPast) 
+                                        : isFull 
                                           ? 'rgba(255, 255, 255, 0.01)' 
                                           : 'rgba(255, 255, 255, 0.03)',
-                                      cursor: (isFull || isPast) ? 'not-allowed' : 'pointer',
-                                      opacity: (isFull || isPast) ? 0.35 : 1,
-                                      color: (isFull || isPast) ? 'var(--text-tertiary)' : isSelected ? '#4ade80' : '#fff',
+                                      cursor: isFull ? 'not-allowed' : 'pointer',
+                                      opacity: isFull ? 0.35 : 1,
+                                      color: isFull ? 'var(--text-tertiary)' : isSelected ? '#4ade80' : '#fff',
                                       transition: 'all 0.2s ease',
                                       display: 'flex',
                                       flexDirection: 'column',
@@ -760,8 +728,8 @@ const Appointments = () => {
                                     <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>
                                       {s.start_time.substring(0, 5)} - {s.end_time.substring(0, 5)}
                                     </div>
-                                    <div style={{ fontSize: '0.7rem', color: isPast ? 'var(--text-tertiary)' : isFull ? '#ef4444' : '#4ade80', fontWeight: 600 }}>
-                                      {isPast ? 'Passed' : isFull ? '0 left' : `${remaining} left`}
+                                    <div style={{ fontSize: '0.7rem', color: isFull ? '#ef4444' : '#4ade80', fontWeight: 600 }}>
+                                      {isFull ? '0 left' : `${remaining} left`}
                                     </div>
                                     <div style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)' }}>
                                       Total: {s.max_appointments}
@@ -797,11 +765,6 @@ const Appointments = () => {
       </AnimatePresence>
 
       <style>{`
-        @keyframes pulse {
-          0% { transform: scale(1); opacity: 1; }
-          50% { transform: scale(1.05); opacity: 0.7; }
-          100% { transform: scale(1); opacity: 1; }
-        }
         select option {
           background-color: #0f172a !important;
           color: white !important;

@@ -248,8 +248,6 @@ class AppointmentViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def call_owner(self, request, pk=None):
         appointment = self.get_object()
-        appointment.status = 'Calling'
-        appointment.save()
         name = appointment.pet.name if appointment.pet else appointment.livestock.name
         Notification.objects.create(
             recipient=appointment.owner,
@@ -257,15 +255,6 @@ class AppointmentViewSet(viewsets.ModelViewSet):
             message=f"Dr. {request.user.first_name or request.user.username} is calling you for {name}'s appointment. Please proceed to the examination cabin immediately."
         )
         return Response({"status": "Owner notified."})
-
-    @action(detail=True, methods=['post'])
-    def skip(self, request, pk=None):
-        appointment = self.get_object()
-        if appointment.vet != request.user:
-            return Response({"error": "Only the assigned vet can skip this appointment."}, status=403)
-        appointment.status = 'Skipped'
-        appointment.save()
-        return Response({"status": "Appointment marked as skipped."})
 
 class ConsultationLogViewSet(viewsets.ModelViewSet):
     queryset = ConsultationLog.objects.all()
