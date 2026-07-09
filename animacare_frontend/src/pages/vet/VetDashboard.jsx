@@ -410,6 +410,12 @@ const VetDashboard = () => {
   const [editingHolidayId, setEditingHolidayId] = useState(null);
   const [editingHolidayData, setEditingHolidayData] = useState({ date: '', description: '' });
 
+  // Emergency Leave state
+  const [showEmergencyLeaveModal, setShowEmergencyLeaveModal] = useState(false);
+  const [emergencyLeaveData, setEmergencyLeaveData] = useState({ date: new Date().toISOString().split('T')[0], reason: '' });
+  const [emergencyLeaveLoading, setEmergencyLeaveLoading] = useState(false);
+  const [emergencyLeaveResult, setEmergencyLeaveResult] = useState(null);
+
   const fetchSlotsAndDays = async () => {
     try {
       const [slotsRes, daysRes] = await Promise.all([
@@ -533,6 +539,51 @@ const VetDashboard = () => {
     }
   };
 
+  // ── Emergency Leave Handler ──────────────────────────────────────
+  const handleEmergencyLeave = async () => {
+    if (!emergencyLeaveData.date) {
+      alert('Please select a date.');
+      return;
+    }
+    if (!emergencyLeaveData.reason.trim()) {
+      alert('Please provide a reason for the emergency leave.');
+      return;
+    }
+    if (!window.confirm(
+      `⚠️ EMERGENCY LEAVE CONFIRMATION\n\nDate: ${emergencyLeaveData.date}\nReason: ${emergencyLeaveData.reason}\n\nThis will:\n• Cancel ALL remaining scheduled appointments for this date\n• Send notifications to all affected pet owners\n• Mark this day as a holiday\n\nAlready-completed visits will NOT be affected.\n\nProceed?`
+    )) return;
+
+    setEmergencyLeaveLoading(true);
+    setEmergencyLeaveResult(null);
+    try {
+      const res = await authFetch('http://localhost:8000/api/clinical/schedule-days/emergency-leave/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: emergencyLeaveData.date,
+          reason: emergencyLeaveData.reason
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setEmergencyLeaveResult(data);
+        await fetchSlotsAndDays();
+        // Refresh appointments
+        const apptsRes = await authFetch('http://localhost:8000/api/clinical/appointments/');
+        if (apptsRes.ok) {
+          const apptsData = await apptsRes.json();
+          setAppointments(apptsData.results || (Array.isArray(apptsData) ? apptsData : []));
+        }
+      } else {
+        alert('Failed: ' + (data.error || JSON.stringify(data)));
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error declaring emergency leave.');
+    }
+    setEmergencyLeaveLoading(false);
+  };
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -545,13 +596,22 @@ const VetDashboard = () => {
           
           const todayStr = new Date().toDateString();
           const todaysActive = allAppts
-            .filter(appt => appt.status === 'Scheduled' && new Date(appt.date).toDateString() === todayStr)
+            .filter(appt => (appt.status === 'Scheduled' || appt.status === 'Calling') && new Date(appt.date).toDateString() === todayStr)
             .sort((a, b) => {
               const diff = new Date(a.date) - new Date(b.date);
               if (diff !== 0) return diff;
               return a.id - b.id; // queue FIFO order within slot
             });
           setQueueData(todaysActive);
+
+          const callingAppt = todaysActive.find(appt => appt.status === 'Calling');
+          if (callingAppt) {
+            setCallingApptId(callingAppt.id);
+          }
+
+          const todaysSkipped = allAppts
+            .filter(appt => appt.status === 'Skipped' && new Date(appt.date).toDateString() === todayStr);
+          setSkippedList(todaysSkipped);
         }
         await fetchSlotsAndDays();
       } catch (err) {
@@ -593,6 +653,10 @@ const VetDashboard = () => {
       });
       if (res.ok) {
         alert(`Notification sent: Calling ${appt.owner_name} for ${(appt.pet_detail || appt.livestock_detail)?.name}'s appointment.`);
+        // Update local appointment status to Calling
+        const updated = { ...appt, status: 'Calling' };
+        setAppointments(prev => prev.map(a => a.id === appt.id ? updated : a));
+        setQueueData(prev => prev.map(a => a.id === appt.id ? updated : a));
       } else {
         alert("Failed to send call notification.");
       }
@@ -602,17 +666,31 @@ const VetDashboard = () => {
     }
   };
 
-  const handleSkipPatient = (appt) => {
+  const handleSkipPatient = async (appt) => {
     if (!appt) return;
-    const q = new Queue(queueData);
-    const dequeued = q.dequeue();
-    if (dequeued) {
-      setQueueData(q.getElements());
-      setSkippedList(prev => [...prev, dequeued]);
-      if (callingApptId === appt.id) {
-        setCallingApptId(null);
+    try {
+      const res = await authFetch(`http://localhost:8000/api/clinical/appointments/${appt.id}/skip/`, {
+        method: 'POST'
+      });
+      if (res.ok) {
+        const q = new Queue(queueData);
+        const dequeued = q.dequeue();
+        if (dequeued) {
+          const updated = { ...dequeued, status: 'Skipped' };
+          setQueueData(q.getElements());
+          setSkippedList(prev => [...prev, updated]);
+          setAppointments(prev => prev.map(a => a.id === appt.id ? updated : a));
+          if (callingApptId === appt.id) {
+            setCallingApptId(null);
+          }
+          alert(`${(appt.pet_detail || appt.livestock_detail)?.name} skipped. Calling next in queue.`);
+        }
+      } else {
+        alert("Failed to skip patient.");
       }
-      alert(`${(appt.pet_detail || appt.livestock_detail)?.name} skipped. Calling next in queue.`);
+    } catch (err) {
+      console.error(err);
+      alert("Error skipping patient.");
     }
   };
 
@@ -1086,12 +1164,28 @@ const VetDashboard = () => {
                         style={{ width: '100%', padding: '0.6rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', outline: 'none' }}
                       />
                     </div>
-                    <button 
-                      type="submit" 
-                      style={{ padding: '0.75rem', borderRadius: 8, background: '#ef4444', color: '#fff', fontWeight: 'bold', border: 'none', cursor: 'pointer', marginTop: '0.5rem' }}
-                    >
-                      Mark Holiday
-                    </button>
+                    <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+                      <button 
+                        type="submit" 
+                        style={{ flex: 1, padding: '0.75rem', borderRadius: 8, background: '#ef4444', color: '#fff', fontWeight: 'bold', border: 'none', cursor: 'pointer' }}
+                      >
+                        Mark Holiday
+                      </button>
+                      <button 
+                        type="button"
+                        onClick={() => { setShowEmergencyLeaveModal(true); setEmergencyLeaveResult(null); setEmergencyLeaveData({ date: new Date().toISOString().split('T')[0], reason: '' }); }}
+                        style={{
+                          flex: 1, padding: '0.75rem', borderRadius: 8,
+                          background: 'linear-gradient(135deg, #dc2626, #991b1b)',
+                          color: '#fff', fontWeight: 'bold', border: 'none', cursor: 'pointer',
+                          boxShadow: '0 4px 15px rgba(220, 38, 38, 0.3)',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
+                          fontSize: '0.85rem'
+                        }}
+                      >
+                        🚨 Emergency Leave
+                      </button>
+                    </div>
                   </form>
 
                   <h3 style={{ color: '#fff', marginBottom: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1.5rem' }}>Holidays Schedule</h3>
@@ -1687,6 +1781,144 @@ const VetDashboard = () => {
           </div>
         </div>
       )}
+      {/* ── Emergency Leave Modal ────────────────────────────────────── */}
+      {showEmergencyLeaveModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 9999, backdropFilter: 'blur(12px)', padding: '1.5rem'
+        }}>
+          <div className="glass-panel" style={{
+            padding: '2rem', width: '100%', maxWidth: 480,
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            boxShadow: '0 0 60px rgba(220, 38, 38, 0.15)',
+            borderRadius: 16
+          }}>
+            {/* Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <h3 style={{ color: '#ef4444', margin: 0, fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                🚨 Declare Emergency Leave
+              </h3>
+              <button
+                onClick={() => setShowEmergencyLeaveModal(false)}
+                style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: '1.5rem' }}
+              >×</button>
+            </div>
+
+            {/* Warning Banner */}
+            <div style={{
+              background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
+              borderRadius: 10, padding: '1rem', marginBottom: '1.5rem'
+            }}>
+              <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.8rem', margin: 0, lineHeight: 1.6 }}>
+                ⚠️ <strong>This action will:</strong><br />
+                • Cancel all <strong>remaining scheduled</strong> appointments for the selected date<br />
+                • Send cancellation notifications to all affected pet owners<br />
+                • Mark this day as a holiday<br />
+                <span style={{ color: '#4ade80' }}>✓ Already-completed visits will NOT be affected</span>
+              </p>
+            </div>
+
+            {!emergencyLeaveResult ? (
+              <>
+                {/* Date Input */}
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', marginBottom: '0.3rem', fontWeight: 600 }}>
+                    Leave Date
+                  </label>
+                  <input
+                    type="date"
+                    value={emergencyLeaveData.date}
+                    onChange={e => setEmergencyLeaveData({ ...emergencyLeaveData, date: e.target.value })}
+                    style={{ width: '100%', padding: '0.7rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', outline: 'none' }}
+                  />
+                </div>
+
+                {/* Reason Input */}
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <label style={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', marginBottom: '0.3rem', fontWeight: 600 }}>
+                    Reason for Emergency Leave *
+                  </label>
+                  <textarea
+                    rows="3"
+                    placeholder="e.g. Personal medical emergency, family emergency, unexpected clinic maintenance..."
+                    value={emergencyLeaveData.reason}
+                    onChange={e => setEmergencyLeaveData({ ...emergencyLeaveData, reason: e.target.value })}
+                    style={{
+                      width: '100%', padding: '0.7rem', borderRadius: 8,
+                      background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
+                      color: '#fff', outline: 'none', resize: 'none', fontFamily: 'inherit'
+                    }}
+                  />
+                </div>
+
+                {/* Action Buttons */}
+                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                  <button
+                    onClick={() => setShowEmergencyLeaveModal(false)}
+                    style={{
+                      flex: 1, padding: '0.75rem', borderRadius: 8,
+                      background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
+                      color: 'rgba(255,255,255,0.6)', fontWeight: 600, cursor: 'pointer'
+                    }}
+                  >Cancel</button>
+                  <button
+                    onClick={handleEmergencyLeave}
+                    disabled={emergencyLeaveLoading}
+                    style={{
+                      flex: 1, padding: '0.75rem', borderRadius: 8,
+                      background: emergencyLeaveLoading ? 'rgba(239, 68, 68, 0.3)' : 'linear-gradient(135deg, #dc2626, #991b1b)',
+                      color: '#fff', fontWeight: 700, border: 'none', cursor: emergencyLeaveLoading ? 'not-allowed' : 'pointer',
+                      boxShadow: '0 4px 15px rgba(220, 38, 38, 0.3)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem'
+                    }}
+                  >
+                    {emergencyLeaveLoading ? '⏳ Processing...' : '🚨 Confirm Emergency Leave'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              /* Success Result */
+              <div style={{ textAlign: 'center' }}>
+                <div style={{
+                  width: 64, height: 64, borderRadius: '50%', margin: '0 auto 1rem',
+                  background: 'rgba(74, 222, 128, 0.1)', border: '2px solid rgba(74, 222, 128, 0.3)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem'
+                }}>✅</div>
+                <h4 style={{ color: '#4ade80', marginBottom: '0.5rem' }}>Emergency Leave Declared</h4>
+                <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
+                  {emergencyLeaveResult.reason}
+                </p>
+                <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginBottom: '1.5rem' }}>
+                  <div style={{
+                    padding: '0.75rem 1.25rem', borderRadius: 10,
+                    background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)'
+                  }}>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ef4444' }}>{emergencyLeaveResult.appointments_cancelled}</div>
+                    <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase' }}>Cancelled</div>
+                  </div>
+                  <div style={{
+                    padding: '0.75rem 1.25rem', borderRadius: 10,
+                    background: 'rgba(34, 211, 238, 0.08)', border: '1px solid rgba(34, 211, 238, 0.2)'
+                  }}>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#22d3ee' }}>{emergencyLeaveResult.owners_notified}</div>
+                    <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase' }}>Notified</div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => { setShowEmergencyLeaveModal(false); setEmergencyLeaveResult(null); }}
+                  style={{
+                    padding: '0.75rem 2rem', borderRadius: 8,
+                    background: 'rgba(74, 222, 128, 0.1)', border: '1px solid rgba(74, 222, 128, 0.3)',
+                    color: '#4ade80', fontWeight: 700, cursor: 'pointer'
+                  }}
+                >Done</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <style>{`
         @keyframes pulse {
           0% { transform: scale(1); opacity: 1; }

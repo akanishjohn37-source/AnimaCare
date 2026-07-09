@@ -227,3 +227,145 @@ textarea {
   font-family: inherit;
   font-size: 16px; /* 16px prevents iOS Safari auto-zoom */
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   Global Dark-Themed Date Input & Calendar Picker Styles
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Base date input styling */
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"],
+input[type="week"] {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border: 1.5px solid var(--glass-border) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 0.7rem 1rem !important;
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 0.9rem !important;
+  font-weight: 500;
+  outline: none !important;
+  cursor: pointer;
+  color-scheme: dark;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+input[type="date"]:hover,
+input[type="datetime-local"]:hover,
+input[type="time"]:hover,
+input[type="month"]:hover,
+input[type="week"]:hover {
+  border-color: var(--accent-primary) !important;
+  background-color: var(--bg-secondary) !important;
+  box-shadow: 0 0 0 1px rgba(255, 126, 103, 0.1);
+}
+
+input[type="date"]:focus,
+input[type="datetime-local"]:focus,
+input[type="time"]:focus,
+input[type="month"]:focus,
+input[type="week"]:focus {
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 0 0 3px var(--accent-glow) !important;
+  background-color: var(--bg-secondary) !important;
+}
+
+/* Calendar picker icon (Chromium browsers) */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator,
+input[type="week"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.7) sepia(0.3) saturate(2) hue-rotate(-10deg);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+input[type="date"]:hover::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator,
+input[type="time"]:hover::-webkit-calendar-picker-indicator {
+  opacity: 1;
+  filter: invert(0.5) sepia(1) saturate(5) hue-rotate(-10deg) brightness(1.2);
+}
+
+/* Inner text styling for date/time values */
+input[type="date"]::-webkit-datetime-edit,
+input[type="datetime-local"]::-webkit-datetime-edit,
+input[type="time"]::-webkit-datetime-edit {
+  color: var(--text-primary);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+}
+
+input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper,
+input[type="time"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+input[type="date"]::-webkit-datetime-edit-day-field,
+input[type="date"]::-webkit-datetime-edit-month-field,
+input[type="date"]::-webkit-datetime-edit-year-field,
+input[type="date"]::-webkit-datetime-edit-text {
+  color: var(--text-primary);
+  padding: 2px 1px;
+}
+
+input[type="date"]::-webkit-datetime-edit-day-field:focus,
+input[type="date"]::-webkit-datetime-edit-month-field:focus,
+input[type="date"]::-webkit-datetime-edit-year-field:focus {
+  background: rgba(255, 126, 103, 0.2);
+  border-radius: 3px;
+  color: #fff;
+  outline: none;
+}
+
+/* Native date picker popup (Chromium) */
+::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Placeholder text for empty date inputs */
+input[type="date"]:invalid::-webkit-datetime-edit {
+  color: var(--text-tertiary);
+}
+
+/* ── Chromium Calendar Popup Panel ───────────────────────────────── */
+::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+/* Style the calendar popup dropdown in supported Chromium */
+input[type="date"]::-webkit-date-and-time-container {
+  background: var(--bg-secondary);
+}
+
+/* Firefox-specific date input styling */
+@-moz-document url-prefix() {
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="time"] {
+    color-scheme: dark;
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1.5px solid var(--glass-border);
+    border-radius: var(--radius-md);
+  }
+}
+
+/* Form-control class override for date inputs (used in PetPassport, MedicalViewer) */
+input[type="date"].form-control {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border: 1.5px solid var(--glass-border) !important;
+  border-radius: var(--radius-md) !important;
+  color-scheme: dark;
+}

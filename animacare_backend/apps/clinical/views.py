@@ -126,6 +126,76 @@ class VetScheduleDayViewSet(viewsets.ModelViewSet):
         )
         serializer.instance = obj
 
+    @action(detail=False, methods=['post'], url_path='emergency-leave')
+    def emergency_leave(self, request):
+        """
+        Declare emergency leave: marks the date as holiday, auto-cancels all
+        remaining 'Scheduled' appointments for that day, and notifies each
+        affected pet owner. Already-completed visits are NOT touched.
+        """
+        user = request.user
+        if user.role != 'veterinarian':
+            return Response({"error": "Only veterinarians can declare emergency leave."}, status=403)
+
+        leave_date = request.data.get('date')
+        reason = request.data.get('reason', 'Emergency Leave')
+        if not leave_date:
+            return Response({"error": "A date is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            leave_date_obj = date.fromisoformat(leave_date)
+        except ValueError:
+            return Response({"error": "Invalid date format. Use YYYY-MM-DD."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 1. Mark the day as a holiday (upsert)
+        VetScheduleDay.objects.update_or_create(
+            vet=user,
+            date=leave_date_obj,
+            defaults={'status': 'holiday', 'description': f'🚨 {reason}'}
+        )
+
+        # 2. Find all Scheduled (not Completed) appointments for this vet on that day
+        affected_appointments = Appointment.objects.filter(
+            vet=user,
+            date__date=leave_date_obj,
+            status='Scheduled'
+        )
+        affected_count = affected_appointments.count()
+
+        # 3. Cancel each and notify the owner
+        vet_name = user.get_full_name() or user.username
+        notifications_to_create = []
+        for appt in affected_appointments:
+            appt.status = 'Cancelled'
+            appt.save(update_fields=['status'])
+
+            owner = appt.owner
+            if owner:
+                animal_name = appt.pet.name if appt.pet else (appt.livestock.name if appt.livestock else 'your animal')
+                notifications_to_create.append(
+                    Notification(
+                        recipient=owner,
+                        title="⚠️ Appointment Cancelled — Doctor Emergency Leave",
+                        message=(
+                            f"Your appointment for {animal_name} with Dr. {vet_name} "
+                            f"on {leave_date_obj.strftime('%B %d, %Y')} has been cancelled "
+                            f"due to: {reason}. Please rebook at your earliest convenience. "
+                            f"We apologize for the inconvenience."
+                        )
+                    )
+                )
+
+        if notifications_to_create:
+            Notification.objects.bulk_create(notifications_to_create)
+
+        return Response({
+            "status": "Emergency leave declared successfully.",
+            "date": leave_date,
+            "reason": reason,
+            "appointments_cancelled": affected_count,
+            "owners_notified": len(notifications_to_create)
+        })
+
 
 class AppointmentViewSet(viewsets.ModelViewSet):
     queryset = Appointment.objects.all()
@@ -178,6 +248,8 @@ class AppointmentViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def call_owner(self, request, pk=None):
         appointment = self.get_object()
+        appointment.status = 'Calling'
+        appointment.save()
         name = appointment.pet.name if appointment.pet else appointment.livestock.name
         Notification.objects.create(
             recipient=appointment.owner,
@@ -185,6 +257,15 @@ class AppointmentViewSet(viewsets.ModelViewSet):
             message=f"Dr. {request.user.first_name or request.user.username} is calling you for {name}'s appointment. Please proceed to the examination cabin immediately."
         )
         return Response({"status": "Owner notified."})
+
+    @action(detail=True, methods=['post'])
+    def skip(self, request, pk=None):
+        appointment = self.get_object()
+        if appointment.vet != request.user:
+            return Response({"error": "Only the assigned vet can skip this appointment."}, status=403)
+        appointment.status = 'Skipped'
+        appointment.save()
+        return Response({"status": "Appointment marked as skipped."})
 
 class ConsultationLogViewSet(viewsets.ModelViewSet):
     queryset = ConsultationLog.objects.all()
