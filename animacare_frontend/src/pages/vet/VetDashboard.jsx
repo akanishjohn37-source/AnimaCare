@@ -365,7 +365,10 @@ const VetDashboard = () => {
     soap: { subjective: '', objective: '', assessment: '', plan: '' },
     zoonotic_disease_flag: '',
     health_status: 'Healthy',
-    media: null
+    media: null,
+    follow_up_enabled: false,
+    follow_up_date: '',
+    follow_up_notes: ''
   });
   const [patientHistory, setPatientHistory] = useState(null);
   const [selectedFileName, setSelectedFileName] = useState('');
@@ -597,41 +600,57 @@ const VetDashboard = () => {
   };
 
 
+  const fetchAppointments = async () => {
+    try {
+      const res = await authFetch('http://localhost:8000/api/clinical/appointments/');
+      if (res.ok) {
+        const data = await res.json();
+        const allAppts = data.results || (Array.isArray(data) ? data : []);
+        setAppointments(allAppts);
+        
+        const todayStr = new Date().toDateString();
+        const todaysActive = allAppts
+          .filter(appt => appt.status === 'Scheduled' && new Date(appt.date).toDateString() === todayStr)
+          .sort((a, b) => {
+            const diff = new Date(a.date) - new Date(b.date);
+            if (diff !== 0) return diff;
+            return a.id - b.id; // queue FIFO order within slot
+          });
+        setQueueData(todaysActive);
+      }
+    } catch (err) {
+      console.error("Fetch Appointments Error", err);
+    }
+  };
+
+  const fetchFollowUps = async () => {
+    try {
+      const res = await authFetch('http://localhost:8000/api/clinical/follow-ups/');
+      if (res.ok) {
+        const data = await res.json();
+        setFollowUps(data.results || (Array.isArray(data) ? data : []));
+      }
+    } catch (err) {
+      console.error("Fetch FollowUps Error", err);
+    }
+  };
+
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       try {
-        const res = await authFetch('http://localhost:8000/api/clinical/appointments/');
-        if (res.ok) {
-          const data = await res.json();
-          const allAppts = data.results || (Array.isArray(data) ? data : []);
-          setAppointments(allAppts);
-          
-          const todayStr = new Date().toDateString();
-          const todaysActive = allAppts
-            .filter(appt => appt.status === 'Scheduled' && new Date(appt.date).toDateString() === todayStr)
-            .sort((a, b) => {
-              const diff = new Date(a.date) - new Date(b.date);
-              if (diff !== 0) return diff;
-              return a.id - b.id; // queue FIFO order within slot
-            });
-          setQueueData(todaysActive);
-        }
-
-        // Fetch Consultations and FollowUps
-        const [consRes, folRes] = await Promise.all([
-          authFetch('http://localhost:8000/api/clinical/consultations/'),
-          authFetch('http://localhost:8000/api/clinical/follow-ups/')
+        await Promise.all([
+          fetchAppointments(),
+          fetchFollowUps(),
+          fetchSlotsAndDays()
         ]);
+        
+        // Fetch Consultations
+        const consRes = await authFetch('http://localhost:8000/api/clinical/consultations/');
         if (consRes.ok) {
           const cData = await consRes.json();
           setConsultations(cData.results || (Array.isArray(cData) ? cData : []));
         }
-        if (folRes.ok) {
-          const fData = await folRes.json();
-          setFollowUps(fData.results || (Array.isArray(fData) ? fData : []));
-        }
-
-        await fetchSlotsAndDays();
       } catch (err) {
         console.error("Vet Dashboard Error", err);
       } finally {
@@ -703,8 +722,8 @@ const VetDashboard = () => {
     handleCallPatient(appt);
   };
 
-  const handleCompleteAppointment = async (id) => {
-    if (!window.confirm("Are you sure the details are correct? Click OK to complete the visit, or Cancel to edit details.")) return;
+  const handleCompleteAppointment = async (id, showConfirm = true) => {
+    if (showConfirm && !window.confirm("Are you sure the details are correct? Click OK to complete the visit, or Cancel to edit details.")) return;
     
     try {
       const res = await authFetch(`http://localhost:8000/api/clinical/appointments/${id}/complete/`, {
@@ -1735,6 +1754,49 @@ const VetDashboard = () => {
                   <option value="Feline Leukemia">Feline Leukemia</option>
                </select>
 
+               {/* Follow-Up Scheduler section */}
+               <div style={{ 
+                  background: 'rgba(245,158,11,0.05)', 
+                  padding: '1.25rem', 
+                  borderRadius: '12px', 
+                  border: '1px solid rgba(245,158,11,0.15)', 
+                  marginBottom: '1.5rem' 
+               }}>
+                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#f59e0b', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer', marginBottom: '0.75rem' }}>
+                   <input 
+                     type="checkbox"
+                     checked={consultationData.follow_up_enabled || false}
+                     onChange={(e) => setConsultationData({...consultationData, follow_up_enabled: e.target.checked})}
+                     style={{ width: 16, height: 16, accentColor: '#f59e0b' }}
+                   />
+                   Schedule a Follow-Up Visit
+                 </label>
+                 {consultationData.follow_up_enabled && (
+                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.5rem' }}>
+                     <div>
+                       <label style={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem', marginBottom: '0.3rem' }}>Follow-Up Date *</label>
+                       <input 
+                         type="date"
+                         required
+                         value={consultationData.follow_up_date || ''}
+                         onChange={(e) => setConsultationData({...consultationData, follow_up_date: e.target.value})}
+                         style={{ width: '100%', padding: '0.65rem', borderRadius: 8, background: '#0f172a', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.85rem', outline: 'none' }}
+                       />
+                     </div>
+                     <div>
+                       <label style={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem', marginBottom: '0.3rem' }}>Follow-Up Notes / Instructions</label>
+                       <textarea
+                         rows="2"
+                         placeholder="e.g. Suture removal, check healing progress, second booster dose"
+                         value={consultationData.follow_up_notes || ''}
+                         onChange={(e) => setConsultationData({...consultationData, follow_up_notes: e.target.value})}
+                         style={{ width: '100%', padding: '0.65rem', borderRadius: 8, background: '#0f172a', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.85rem', outline: 'none' }}
+                       />
+                     </div>
+                   </div>
+                 )}
+               </div>
+
                <h3 style={{ color: '#22d3ee', fontSize: '1rem', marginBottom: '1rem' }}>Diagnostic Media (X-Rays / Reports)</h3>
                <div style={{ 
                   border: '2px dashed rgba(255,255,255,0.15)', 
@@ -1773,28 +1835,42 @@ const VetDashboard = () => {
                   onClick={async () => {
                       if (!selectedPatient) return;
                       try {
+                        const combinedNotes = `SUBJECTIVE:\n${consultationData.soap?.subjective || ''}\n\nOBJECTIVE:\n${consultationData.soap?.objective || ''}\n\nASSESSMENT:\n${consultationData.soap?.assessment || ''}\n\nPLAN:\n${consultationData.soap?.plan || ''}`;
                         const res = await authFetch('http://localhost:8000/api/clinical/consultations/', {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({
+                            appointment_id: selectedPatient.id,
                             pet: selectedPatient.pet || null,
                             livestock: selectedPatient.livestock || null,
                             vital_signs: consultationData.vital_signs,
-                            consultation_notes: consultationData.notes,
+                            consultation_notes: combinedNotes,
                             zoonotic_disease_flag: consultationData.zoonotic_disease_flag || null,
                             health_status: consultationData.health_status,
-                            media_url: consultationData.media // This is now the Base64 string
+                            media_url: consultationData.media, // Base64 string
+                            follow_up_date: consultationData.follow_up_enabled ? (consultationData.follow_up_date || null) : null,
+                            follow_up_notes: consultationData.follow_up_enabled ? (consultationData.follow_up_notes || '') : ''
                           })
                         });
                         if (res.ok) {
                           alert("Medical record successfully submitted!");
-                          const id = selectedPatient.pet || selectedPatient.livestock;
-                          const type = selectedPatient.livestock ? 'livestocks' : 'pets';
-                          const updatedHistoryRes = await authFetch(`http://localhost:8000/api/citizens/${type}/${id}/medical_report/`);
-                          if (updatedHistoryRes.ok) {
-                            setPatientHistory(await updatedHistoryRes.json());
-                          }
-                          setConsultationData({ vital_signs: { weight: '', temp: '', heartRate: '' }, notes: '', zoonotic_disease_flag: '', health_status: 'Healthy', media: null });
+                          
+                          // Mark the appointment complete without showing a second prompt
+                          await handleCompleteAppointment(selectedPatient.id, false);
+                          
+                          // Refresh follow-ups list
+                          await fetchFollowUps();
+                          
+                          setConsultationData({
+                            vital_signs: { weight: '', temp: '', heartRate: '' },
+                            soap: { subjective: '', objective: '', assessment: '', plan: '' },
+                            zoonotic_disease_flag: '',
+                            health_status: 'Healthy',
+                            media: null,
+                            follow_up_enabled: false,
+                            follow_up_date: '',
+                            follow_up_notes: ''
+                          });
                           setSelectedFileName('');
                         } else {
                           const errText = await res.text();

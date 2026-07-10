@@ -47,6 +47,11 @@ class ConsultationLogSerializer(serializers.ModelSerializer):
     prescriptions = DigitalPrescriptionSerializer(many=True, read_only=True)
     media = DiagnosticMediaSerializer(many=True, read_only=True)
     vet_name = serializers.CharField(source='attending_vet.username', read_only=True)
+    
+    # Extra write-only fields for clinical workflow integration
+    appointment_id = serializers.IntegerField(write_only=True, required=False, allow_null=True)
+    follow_up_date = serializers.CharField(write_only=True, required=False, allow_null=True)
+    follow_up_notes = serializers.CharField(write_only=True, required=False, allow_null=True)
 
     class Meta:
         model = ConsultationLog

@@ -301,6 +301,98 @@ class ConsultationLogViewSet(viewsets.ModelViewSet):
                 diagnostic_tags=["Clinical Upload"]
             )
         
+        # Try to resolve appointment
+        appointment_id = self.request.data.get('appointment_id')
+        appointment = None
+        if appointment_id:
+            try:
+                appointment = Appointment.objects.get(id=appointment_id)
+            except (Appointment.DoesNotExist, ValueError):
+                pass
+        if not appointment and (pet or livestock):
+            # Fallback: find the latest Scheduled or Completed appointment for this animal
+            query_params = {'vet': self.request.user, 'status__in': ['Scheduled', 'Completed']}
+            if pet:
+                query_params['pet'] = pet
+            else:
+                query_params['livestock'] = livestock
+            appointment = Appointment.objects.filter(**query_params).order_by('-date').first()
+
+        # Follow-up generation logic
+        from django.utils import timezone
+        from datetime import timedelta
+        from django.utils.dateparse import parse_datetime, parse_date
+        
+        manual_follow_up_date = self.request.data.get('follow_up_date')
+        manual_follow_up_notes = self.request.data.get('follow_up_notes')
+        
+        follow_up_obj = None
+        
+        if manual_follow_up_date:
+            try:
+                # Could be date string 'YYYY-MM-DD' or datetime string
+                scheduled_datetime = None
+                if len(manual_follow_up_date) == 10:
+                    d = parse_date(manual_follow_up_date)
+                    if d:
+                        scheduled_datetime = timezone.make_aware(timezone.datetime(d.year, d.month, d.day, 10, 0, 0))
+                else:
+                    scheduled_datetime = parse_datetime(manual_follow_up_date)
+                    if scheduled_datetime and timezone.is_naive(scheduled_datetime):
+                        scheduled_datetime = timezone.make_aware(scheduled_datetime)
+                
+                if scheduled_datetime:
+                    follow_up_obj = FollowUp.objects.create(
+                        consultation=consultation,
+                        appointment=appointment,
+                        vet=self.request.user,
+                        scheduled_date=scheduled_datetime,
+                        notes=manual_follow_up_notes or "Scheduled follow-up.",
+                        status='Pending'
+                    )
+            except Exception as e:
+                pass
+        
+        # If no manual follow-up, check if we should auto-generate
+        if not follow_up_obj:
+            health_status = serializer.validated_data.get('health_status', '')
+            notes = serializer.validated_data.get('consultation_notes', '') or ''
+            notes_lower = notes.lower()
+            
+            auto_follow_up = False
+            follow_up_days = 7
+            follow_up_reason = ""
+            
+            if health_status == 'Critical':
+                auto_follow_up = True
+                follow_up_days = 3
+                follow_up_reason = "Auto-scheduled: Critical condition follow-up."
+            elif health_status in ['Sick', 'Under Treatment', 'Injured']:
+                auto_follow_up = True
+                follow_up_days = 7
+                follow_up_reason = f"Auto-scheduled: Routine check for {health_status.lower()} animal."
+                
+            # Keyword checks
+            if any(kw in notes_lower for kw in ['surgery', 'spay', 'neuter', 'post-op', 'postop', 'operation', 'suture', 'wound']):
+                auto_follow_up = True
+                follow_up_days = 10
+                follow_up_reason = "Auto-scheduled: Post-operative / wound check."
+            elif any(kw in notes_lower for kw in ['fracture', 'cast', 'splint', 'broken']):
+                auto_follow_up = True
+                follow_up_days = 14
+                follow_up_reason = "Auto-scheduled: Orthopedic cast/splint check."
+                
+            if auto_follow_up:
+                scheduled_datetime = timezone.now() + timedelta(days=follow_up_days)
+                FollowUp.objects.create(
+                    consultation=consultation,
+                    appointment=appointment,
+                    vet=self.request.user,
+                    scheduled_date=scheduled_datetime,
+                    notes=follow_up_reason,
+                    status='Pending'
+                )
+        
         # Notify the Owner
         if owner:
             Notification.objects.create(
