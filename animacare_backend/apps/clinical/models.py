@@ -182,6 +182,8 @@ class Appointment(models.Model):
     reason = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Scheduled')
     created_at = models.DateTimeField(auto_now_add=True)
+    queue_position = models.PositiveIntegerField(blank=True, null=True)
+    appointment_notes = models.TextField(blank=True)
 
     @property
     def owner(self):
@@ -293,3 +295,113 @@ class VaccinationScheduleItem(models.Model):
 
     def __str__(self):
         return f"{self.title} on {self.scheduled_date}"
+
+# --- Enterprise Veterinarian Module Extensions ---
+
+class FollowUp(models.Model):
+    STATUS_CHOICES = (
+        ('Pending', 'Pending'),
+        ('Completed', 'Completed'),
+        ('Cancelled', 'Cancelled'),
+    )
+    consultation = models.ForeignKey(ConsultationLog, on_delete=models.CASCADE, related_name='follow_ups', null=True, blank=True)
+    appointment = models.ForeignKey(Appointment, on_delete=models.CASCADE, related_name='follow_ups', null=True, blank=True)
+    vet = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='follow_ups')
+    scheduled_date = models.DateTimeField()
+    notes = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+    reminder_sent = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"FollowUp on {self.scheduled_date} with Dr. {self.vet.username}"
+
+class PrescriptionTemplate(models.Model):
+    vet = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='prescription_templates')
+    name = models.CharField(max_length=255)
+    medications = models.JSONField() # Template of medications and dosages
+    diagnosis_tags = models.JSONField(blank=True, null=True) # E.g. ["Canine Parvovirus"]
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Template: {self.name}"
+
+class VaccineBatch(models.Model):
+    manufacturer = models.CharField(max_length=255)
+    batch_number = models.CharField(max_length=100, unique=True)
+    vaccine_name = models.CharField(max_length=255)
+    expiry_date = models.DateField()
+    stock_quantity = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.vaccine_name} - {self.batch_number}"
+
+class MedicalAttachment(models.Model):
+    CATEGORY_CHOICES = (
+        ('X-Ray', 'X-Ray'),
+        ('Ultrasound', 'Ultrasound'),
+        ('Blood Test', 'Blood Test'),
+        ('Laboratory', 'Laboratory'),
+        ('Clinical Image', 'Clinical Image'),
+        ('Voice Note', 'Voice Note'),
+        ('Other', 'Other'),
+    )
+    consultation = models.ForeignKey(ConsultationLog, on_delete=models.CASCADE, related_name='medical_attachments')
+    file_url = models.TextField()
+    file_type = models.CharField(max_length=100) # MIME type
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, default='Other')
+    description = models.CharField(max_length=255, blank=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.category} for Consultation {self.consultation.id}"
+
+class ClinicalNote(models.Model):
+    NOTE_TYPE_CHOICES = (
+        ('SOAP', 'SOAP Note'),
+        ('Observation', 'Clinical Observation'),
+        ('Recommendation', 'Recommendation'),
+    )
+    consultation = models.ForeignKey(ConsultationLog, on_delete=models.CASCADE, related_name='clinical_notes')
+    note_type = models.CharField(max_length=50, choices=NOTE_TYPE_CHOICES, default='Observation')
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.note_type} for Consultation {self.consultation.id}"
+
+class TreatmentProgress(models.Model):
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name='treatment_progresses', null=True, blank=True)
+    livestock = models.ForeignKey(Livestock, on_delete=models.CASCADE, related_name='treatment_progresses', null=True, blank=True)
+    vet = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='managed_treatments')
+    disease_name = models.CharField(max_length=255)
+    start_date = models.DateField(auto_now_add=True)
+    status = models.CharField(max_length=100, default='Ongoing')
+    notes = models.TextField(blank=True)
+    last_updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Treatment for {self.disease_name}"
+
+class VeterinarianAvailability(models.Model):
+    DAY_CHOICES = (
+        (0, 'Monday'),
+        (1, 'Tuesday'),
+        (2, 'Wednesday'),
+        (3, 'Thursday'),
+        (4, 'Friday'),
+        (5, 'Saturday'),
+        (6, 'Sunday'),
+    )
+    vet = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='availabilities')
+    day_of_week = models.IntegerField(choices=DAY_CHOICES)
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    is_working_day = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ('vet', 'day_of_week')
+
+    def __str__(self):
+        return f"Dr. {self.vet.username} - {self.get_day_of_week_display()}"

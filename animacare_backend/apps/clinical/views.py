@@ -7,14 +7,17 @@ from django.db.models import F, Q
 from .models import (
     ConsultationLog, VaccinationLog, DigitalPrescription, DiagnosticMedia, 
     Appointment, SelfReportedRecord, VaccinationSchedule, VaccinationScheduleItem,
-    AppointmentSlot, VetScheduleDay
+    AppointmentSlot, VetScheduleDay, FollowUp, PrescriptionTemplate,
+    VaccineBatch, MedicalAttachment, ClinicalNote, TreatmentProgress, VeterinarianAvailability
 )
 from .serializers import (
     ConsultationLogSerializer, VaccinationLogSerializer, 
     DigitalPrescriptionSerializer, DiagnosticMediaSerializer, 
     AppointmentSerializer, SelfReportedRecordSerializer,
     VaccinationScheduleSerializer, VaccinationScheduleItemSerializer,
-    AppointmentSlotSerializer, VetScheduleDaySerializer
+    AppointmentSlotSerializer, VetScheduleDaySerializer, FollowUpSerializer,
+    PrescriptionTemplateSerializer, VaccineBatchSerializer, MedicalAttachmentSerializer,
+    ClinicalNoteSerializer, TreatmentProgressSerializer, VeterinarianAvailabilitySerializer
 )
 from apps.users.models import Notification
 from datetime import timedelta, date
@@ -593,4 +596,86 @@ class VaccinationScheduleViewSet(viewsets.ModelViewSet):
             return Response({"message": f"'{item.title}' status updated.", "is_completed": item.is_completed})
         except VaccinationScheduleItem.DoesNotExist:
             return Response({"error": "Item not found."}, status=status.HTTP_404_NOT_FOUND)
+
+class FollowUpViewSet(viewsets.ModelViewSet):
+    queryset = FollowUp.objects.all()
+    serializer_class = FollowUpSerializer
+    permission_classes = [IsAuthenticated]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['status', 'appointment', 'consultation']
+    ordering_fields = ['scheduled_date']
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == 'veterinarian':
+            return self.queryset.filter(vet=user)
+        return self.queryset.filter(Q(appointment__pet__owner=user) | Q(appointment__livestock__owner=user))
+
+    def perform_create(self, serializer):
+        serializer.save(vet=self.request.user)
+
+class PrescriptionTemplateViewSet(viewsets.ModelViewSet):
+    queryset = PrescriptionTemplate.objects.all()
+    serializer_class = PrescriptionTemplateSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == 'veterinarian':
+            return self.queryset.filter(vet=user)
+        return self.queryset.none()
+
+    def perform_create(self, serializer):
+        serializer.save(vet=self.request.user)
+
+class VaccineBatchViewSet(viewsets.ModelViewSet):
+    queryset = VaccineBatch.objects.all()
+    serializer_class = VaccineBatchSerializer
+    permission_classes = [IsAuthenticated]
+
+class MedicalAttachmentViewSet(viewsets.ModelViewSet):
+    queryset = MedicalAttachment.objects.all()
+    serializer_class = MedicalAttachmentSerializer
+    permission_classes = [IsAuthenticated]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['consultation']
+
+class ClinicalNoteViewSet(viewsets.ModelViewSet):
+    queryset = ClinicalNote.objects.all()
+    serializer_class = ClinicalNoteSerializer
+    permission_classes = [IsAuthenticated]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['consultation', 'note_type']
+
+class TreatmentProgressViewSet(viewsets.ModelViewSet):
+    queryset = TreatmentProgress.objects.all()
+    serializer_class = TreatmentProgressSerializer
+    permission_classes = [IsAuthenticated]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['pet', 'livestock', 'status']
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == 'veterinarian':
+            return self.queryset.filter(vet=user)
+        return self.queryset.filter(Q(pet__owner=user) | Q(livestock__owner=user))
+
+    def perform_create(self, serializer):
+        serializer.save(vet=self.request.user)
+
+class VeterinarianAvailabilityViewSet(viewsets.ModelViewSet):
+    queryset = VeterinarianAvailability.objects.all()
+    serializer_class = VeterinarianAvailabilitySerializer
+    permission_classes = [IsAuthenticated]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ['vet', 'day_of_week']
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == 'veterinarian':
+            return self.queryset.filter(vet=user)
+        return self.queryset.all()
+
+    def perform_create(self, serializer):
+        serializer.save(vet=self.request.user)
 

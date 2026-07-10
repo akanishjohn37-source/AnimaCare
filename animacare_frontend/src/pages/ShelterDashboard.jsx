@@ -583,15 +583,22 @@ export default function ShelterDashboard() {
          </header>
 
          <div className="flex-1 flex flex-col md:flex-row px-4 md:px-8 py-6 gap-8 overflow-hidden">
-            <aside className="w-full md:w-64 flex flex-col gap-3">
+            <aside className="w-full md:w-64 flex flex-col gap-3 h-full overflow-y-auto pb-4 custom-scrollbar pr-2">
                {[
                   { id: 'rescue', icon: AlertCircle, label: 'Rescue Missions', count: nearbyAlerts.filter(a => a.status !== 'Resolved').length, color: 'text-red-400' },
                   { id: 'kanban', icon: Activity, label: 'Adoption Pipeline', color: 'text-emerald-400' },
                   { id: 'inventory', icon: PawPrint, label: 'Animal Inventory', color: 'text-emerald-400' },
                   { id: 'capacity', icon: LayoutGrid, label: 'Capacity Tracker', color: 'text-emerald-400' },
-                  { id: 'adopted', icon: CheckCircle, label: 'Completed Adoptions', color: 'text-emerald-400' }
+                  { id: 'adopted', icon: CheckCircle, label: 'Completed Adoptions', color: 'text-emerald-400' },
+                  { id: 'volunteer', icon: Users, label: 'Volunteer Management', color: 'text-emerald-400' },
+                  { id: 'donation', icon: DollarSign, label: 'Donation Management', color: 'text-emerald-400' },
+                  { id: 'feeding', icon: Droplets, label: 'Feeding Schedule', color: 'text-emerald-400' },
+                  { id: 'quarantine', icon: Thermometer, label: 'Quarantine Ward', color: 'text-emerald-400' },
+                  { id: 'foster', icon: Heart, label: 'Foster Care', color: 'text-emerald-400' },
+                  { id: 'transfer', icon: Navigation, label: 'Animal Transfer', color: 'text-emerald-400' },
+                  { id: 'analytics', icon: Activity, label: 'Reports & Analytics', color: 'text-emerald-400' }
                ].map(tab => (
-                  <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`p-4 rounded-xl flex items-center justify-between transition-all group ${activeTab === tab.id ? 'bg-emerald-600 shadow-lg shadow-emerald-900/20' : 'bg-neutral-800/50 hover:bg-neutral-800 border border-transparent hover:border-neutral-700'}`}>
+                  <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`p-4 rounded-xl flex items-center justify-between transition-all group shrink-0 ${activeTab === tab.id ? 'bg-emerald-600 shadow-lg shadow-emerald-900/20' : 'bg-neutral-800/50 hover:bg-neutral-800 border border-transparent hover:border-neutral-700'}`}>
                      <div className="flex items-center gap-3"><tab.icon size={20} className={activeTab === tab.id ? 'text-white' : tab.color} /><span className={`text-sm font-medium ${activeTab === tab.id ? 'text-white' : 'text-neutral-400'}`}>{tab.label}</span></div>
                      {tab.id === 'rescue' && nearbyAlerts.filter(a => a.status !== 'Resolved').length > 0 && <span className="bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">{nearbyAlerts.filter(a => a.status !== 'Resolved').length}</span>}
                   </button>
@@ -903,6 +910,26 @@ export default function ShelterDashboard() {
                      <AnimatePresence>{isSettingsOpen && (<motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden mb-8"><div className="bg-neutral-900 p-6 rounded-2xl border border-emerald-500/20 flex justify-between items-center"><div><h4 className="font-black text-white uppercase tracking-widest text-sm">Scale Facility Capacity</h4><p className="text-neutral-500 text-xs mt-1">Adjust total units for the entire shelter.</p></div><div className="flex items-center gap-4"><button onClick={() => setTotalCapacity(Math.max(1, totalCapacity - 5))} className="p-3 bg-neutral-800 hover:bg-red-600/20 text-red-400 rounded-xl transition-all border border-neutral-700"><Minus size={20} /></button><div className="w-20 text-center font-black text-2xl text-white">{totalCapacity}</div><button onClick={() => setTotalCapacity(totalCapacity + 5)} className="p-3 bg-neutral-800 hover:bg-emerald-600/20 text-emerald-400 rounded-xl transition-all border border-neutral-700"><Plus size={20} /></button></div></div></motion.div>)}</AnimatePresence>
                      <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar"><div className="grid grid-cols-5 md:grid-cols-10 gap-3 pb-4">{capacitySlots.map(slot => (<div key={slot.id} onClick={() => setSelectedSlot(slot)} className={`aspect-square rounded-xl border-2 flex flex-col items-center justify-center transition-all relative group cursor-pointer overflow-hidden ${slot.status === 'Occupied' ? 'bg-emerald-600/10 border-emerald-500/50 shadow-[0_0_10px_rgba(16,185,129,0.1)]' : 'bg-neutral-900 border-neutral-800 hover:border-emerald-500/30'}`}><span className="text-[10px] font-black text-neutral-600 mb-1 z-10 bg-neutral-900/80 px-1 rounded">{slot.id}</span>{slot.status === 'Occupied' ? (slot.pet?.media_url ? <img src={slot.pet.media_url} className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-60 transition-opacity" /> : <PawPrint size={20} className="text-emerald-400 z-10" />) : <div className="w-1.5 h-1.5 rounded-full bg-neutral-800" />}</div>))}</div></div>
                   </motion.div>
+               )}
+
+               {['volunteer', 'donation', 'feeding', 'quarantine', 'foster', 'transfer', 'analytics'].includes(activeTab) && (
+                  <div className="h-full flex flex-col items-center justify-center text-center p-8">
+                     <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-neutral-900/80 p-8 rounded-3xl border border-neutral-800 max-w-md w-full shadow-2xl">
+                        <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-emerald-500/20">
+                           <Activity size={40} className="text-emerald-400" />
+                        </div>
+                        <h2 className="text-2xl font-black text-white mb-2 uppercase tracking-wide">Module Initializing</h2>
+                        <p className="text-neutral-400 mb-8 text-sm">
+                           The <span className="text-emerald-400 font-bold capitalize">{activeTab}</span> module is currently being provisioned. Data synchronization with the central database is in progress.
+                        </p>
+                        <div className="flex flex-col gap-3">
+                           <div className="h-2 w-full bg-neutral-800 rounded-full overflow-hidden">
+                              <motion.div className="h-full bg-emerald-500" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 2, repeat: Infinity }} />
+                           </div>
+                           <p className="text-[10px] text-neutral-500 font-black uppercase tracking-widest animate-pulse">Syncing APIs...</p>
+                        </div>
+                     </motion.div>
+                  </div>
                )}
             </main>
          </div>

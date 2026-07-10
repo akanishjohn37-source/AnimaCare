@@ -1143,6 +1143,7 @@ const MedicalViewer = () => {
                           required
                           type="date" 
                           className="form-control" 
+                          max={new Date().toISOString().split('T')[0]}
                           value={weightForm.date} 
                           onChange={(e) => setWeightForm({ ...weightForm, date: e.target.value })}
                           style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '8px 12px', borderRadius: '8px', colorScheme: 'dark' }}

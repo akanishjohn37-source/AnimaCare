@@ -320,29 +320,7 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Quick Action Cards */}
-      <div className="quick-actions-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', width: '100%', marginBottom: '1.5rem' }}>
-        <Link to="/appointments" className="glass-panel quick-action-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center', cursor: 'pointer', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
-          <Calendar size={28} style={{ color: 'var(--primary)' }} />
-          <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: '#fff' }}>Book Appointment</span>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Schedule clinic visits</span>
-        </Link>
-        <button onClick={() => navigate('/sos')} className="glass-panel quick-action-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center', cursor: 'pointer', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', borderRadius: '12px', width: '100%' }}>
-          <AlertTriangle size={28} style={{ color: '#ef4444' }} />
-          <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: '#fff' }}>Report SOS Alert</span>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Emergency dispatch request</span>
-        </button>
-        <Link to="/adopt" className="glass-panel quick-action-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center', cursor: 'pointer', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
-          <Heart size={28} style={{ color: '#10b981' }} />
-          <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: '#fff' }}>Adoption Portal</span>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Adopt or foster animals</span>
-        </Link>
-        <Link to="/medical/all" className="glass-panel quick-action-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem', textAlign: 'center', cursor: 'pointer', background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', borderRadius: '12px' }}>
-          <FileText size={28} style={{ color: '#22d3ee' }} />
-          <span style={{ fontWeight: 'bold', fontSize: '0.9rem', color: '#fff' }}>Medical Records</span>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Passports & clinical logs</span>
-        </Link>
-      </div>
+
 
       <div className="dashboard-grid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>

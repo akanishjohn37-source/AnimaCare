@@ -2,7 +2,8 @@ from rest_framework import serializers
 from .models import (
     ConsultationLog, VaccinationLog, DigitalPrescription, DiagnosticMedia,
     Appointment, SelfReportedRecord, VaccinationSchedule, VaccinationScheduleItem,
-    AppointmentSlot, VetScheduleDay
+    AppointmentSlot, VetScheduleDay, FollowUp, PrescriptionTemplate,
+    VaccineBatch, MedicalAttachment, ClinicalNote, TreatmentProgress, VeterinarianAvailability
 )
 from apps.citizens.serializers import PetSerializer, LivestockSerializer
 
@@ -125,3 +126,66 @@ class VaccinationScheduleSerializer(serializers.ModelSerializer):
         model = VaccinationSchedule
         fields = '__all__'
         read_only_fields = ['owner', 'track']
+
+class FollowUpSerializer(serializers.ModelSerializer):
+    vet_name = serializers.CharField(source='vet.username', read_only=True)
+    patient_name = serializers.SerializerMethodField()
+    owner_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = FollowUp
+        fields = '__all__'
+        read_only_fields = ['vet']
+
+    def get_patient_name(self, obj):
+        if obj.appointment:
+            pet = obj.appointment.pet
+            livestock = obj.appointment.livestock
+            return pet.name if pet else (livestock.name if livestock else None)
+        if obj.consultation:
+            pet = obj.consultation.pet
+            livestock = obj.consultation.livestock
+            return pet.name if pet else (livestock.name if livestock else None)
+        return "Unknown"
+
+    def get_owner_name(self, obj):
+        if obj.appointment:
+            owner = obj.appointment.owner
+            return owner.username if owner else None
+        if obj.consultation:
+            owner = obj.consultation.pet.owner if obj.consultation.pet else (obj.consultation.livestock.owner if obj.consultation.livestock else None)
+            return owner.username if owner else None
+        return None
+
+class PrescriptionTemplateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PrescriptionTemplate
+        fields = '__all__'
+        read_only_fields = ['vet']
+
+class VaccineBatchSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VaccineBatch
+        fields = '__all__'
+
+class MedicalAttachmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MedicalAttachment
+        fields = '__all__'
+
+class ClinicalNoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ClinicalNote
+        fields = '__all__'
+
+class TreatmentProgressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TreatmentProgress
+        fields = '__all__'
+        read_only_fields = ['vet']
+
+class VeterinarianAvailabilitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VeterinarianAvailability
+        fields = '__all__'
+        read_only_fields = ['vet']

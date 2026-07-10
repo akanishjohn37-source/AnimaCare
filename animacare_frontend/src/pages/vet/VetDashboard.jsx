@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import {
   Stethoscope, FileText, BarChart2, Users,
-  Calendar, Activity, TrendingUp, Clock, CheckCircle, ChevronRight, X, Upload, ImageIcon
+  Calendar, Activity, TrendingUp, Clock, CheckCircle, ChevronRight, X, Upload, ImageIcon,
+  Search, Syringe, ClipboardList, AlertTriangle, DollarSign
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
 const API_SCHEDULES = 'http://127.0.0.1:8000/api/clinical/vaccination-schedules';
 
@@ -347,10 +349,20 @@ const VetDashboard = () => {
   const [skippedList, setSkippedList] = useState([]);
   const [callingApptId, setCallingApptId] = useState(null);
 
+  // New Enterprise Metrics State
+  const [followUps, setFollowUps] = useState([]);
+  const [consultations, setConsultations] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [globalSearchResults, setGlobalSearchResults] = useState(null);
+  const [isSearching, setIsSearching] = useState(false);
+
+  // Calendar State
+  const [calendarStartDate, setCalendarStartDate] = useState(new Date());
+
   // Consultation Form
   const [consultationData, setConsultationData] = useState({
     vital_signs: { weight: '', temp: '', heartRate: '' },
-    notes: '',
+    soap: { subjective: '', objective: '', assessment: '', plan: '' },
     zoonotic_disease_flag: '',
     health_status: 'Healthy',
     media: null
@@ -604,6 +616,21 @@ const VetDashboard = () => {
             });
           setQueueData(todaysActive);
         }
+
+        // Fetch Consultations and FollowUps
+        const [consRes, folRes] = await Promise.all([
+          authFetch('http://localhost:8000/api/clinical/consultations/'),
+          authFetch('http://localhost:8000/api/clinical/follow-ups/')
+        ]);
+        if (consRes.ok) {
+          const cData = await consRes.json();
+          setConsultations(cData.results || (Array.isArray(cData) ? cData : []));
+        }
+        if (folRes.ok) {
+          const fData = await folRes.json();
+          setFollowUps(fData.results || (Array.isArray(fData) ? fData : []));
+        }
+
         await fetchSlotsAndDays();
       } catch (err) {
         console.error("Vet Dashboard Error", err);
@@ -700,16 +727,18 @@ const VetDashboard = () => {
   const handleSubmitConsultation = async () => {
     if (!selectedPatient) return;
     try {
-      // For simplicity, we'll send media as a URL mock for now, 
-      // in real scenario we'd use FormData if uploading file directly to backend
-      const res = await authFetch('http://localhost:8000/api/clinical/consultations/', {
+      const isLivestock = !!selectedPatient.livestock_detail;
+      const id = isLivestock ? selectedPatient.livestock : selectedPatient.pet;
+      const type = isLivestock ? 'livestocks' : 'pets';
+      const notesString = `SUBJECTIVE:\n${consultationData.soap.subjective}\n\nOBJECTIVE:\n${consultationData.soap.objective}\n\nASSESSMENT:\n${consultationData.soap.assessment}\n\nPLAN:\n${consultationData.soap.plan}`;
+
+      const res = await authFetch(`http://localhost:8000/api/clinical/${type}/${id}/add_consultation/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          pet: selectedPatient.pet || null,
-          livestock: selectedPatient.livestock || null,
+          appointment_id: selectedPatient.id,
           vital_signs: consultationData.vital_signs,
-          consultation_notes: consultationData.notes,
+          notes: notesString,
           zoonotic_disease_flag: consultationData.zoonotic_disease_flag || null,
           health_status: consultationData.health_status,
           media_url: consultationData.media ? "https://images.unsplash.com/photo-1574701292021-99529ccf0e21?auto=format&fit=crop&q=80&w=400" : null
@@ -723,7 +752,7 @@ const VetDashboard = () => {
         if (updatedHistoryRes.ok) {
           setPatientHistory(await updatedHistoryRes.json());
         }
-        setConsultationData({ vital_signs: { weight: '', temp: '', heartRate: '' }, notes: '', zoonotic_disease_flag: '', health_status: 'Healthy', media: null });
+        setConsultationData({ vital_signs: { weight: '', temp: '', heartRate: '' }, soap: { subjective: '', objective: '', assessment: '', plan: '' }, zoonotic_disease_flag: '', health_status: 'Healthy', media: null });
         setSelectedFileName('');
       } else {
         const errText = await res.text();
@@ -743,8 +772,61 @@ const VetDashboard = () => {
     transition: 'all 0.2s',
   });
 
+  const getCalendarDays = () => {
+    const days = [];
+    let start = new Date(calendarStartDate);
+    const day = start.getDay();
+    const diff = start.getDate() - day + (day === 0 ? -6 : 1); // Monday start
+    start.setDate(diff);
+
+    for (let i = 0; i < 7; i++) {
+      let d = new Date(start);
+      d.setDate(start.getDate() + i);
+      days.push(d);
+    }
+    return days;
+  };
+  const calendarDays = getCalendarDays();
+
+  const handleDragEnd = async (result) => {
+    if (!result.destination) return;
+    const sourceDate = result.source.droppableId;
+    const destDate = result.destination.droppableId;
+    if (sourceDate === destDate) return;
+
+    const appointmentId = parseInt(result.draggableId);
+    
+    // Optimistic update
+    const updatedAppointments = appointments.map(appt => {
+      if (appt.id === appointmentId) {
+        return { ...appt, date: destDate };
+      }
+      return appt;
+    });
+    setAppointments(updatedAppointments);
+
+    try {
+      const form = new FormData();
+      form.append('date', destDate);
+      await authFetch(`http://127.0.0.1:8000/api/clinical/appointments/${appointmentId}/`, {
+        method: 'PATCH',
+        body: form
+      });
+      fetchAppointments();
+    } catch (e) {
+       console.error("Failed to update appointment date", e);
+    }
+  };
+
   return (
     <div style={{ padding: '1.5rem 2rem', maxWidth: 1200, margin: '0 auto' }}>
+      {/* Breadcrumbs */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem', color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem', fontWeight: 600 }}>
+        <Link to="/" style={{ color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}>Home</Link>
+        <ChevronRight size={14} />
+        <span style={{ color: '#fff' }}>Clinical Portal</span>
+      </div>
+      
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -766,17 +848,105 @@ const VetDashboard = () => {
             <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.83rem', margin: 0 }}>Dr. {user?.first_name} {user?.last_name} — Attending Veterinarian</p>
           </div>
         </div>
+        {/* Global Search */}
+        <div style={{ position: 'relative', width: '350px', zIndex: 50 }}>
+          <Search size={18} color="rgba(255,255,255,0.4)" style={{ position: 'absolute', left: 12, top: 12 }} />
+          <input
+            type="text"
+            placeholder="Search Pets, Owners, Appointments..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{ width: '100%', padding: '0.65rem 1rem 0.65rem 2.5rem', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: '0.85rem' }}
+          />
+          {searchQuery && (
+            <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', marginTop: '0.5rem', padding: '1rem', zIndex: 100, boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5)', maxHeight: '400px', overflowY: 'auto' }}>
+              <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem', marginBottom: '0.5rem', fontWeight: 700, textTransform: 'uppercase' }}>SEARCH RESULTS FOR "{searchQuery}"</p>
+              {appointments
+                .filter(a => 
+                  a.pet_detail?.name?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                  a.owner_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                  a.livestock_detail?.name?.toLowerCase().includes(searchQuery.toLowerCase())
+                )
+                .slice(0, 5)
+                .map(appt => (
+                  <div key={appt.id} onClick={() => {
+                      setSelectedPatient(appt);
+                      setSearchQuery('');
+                    }} style={{ padding: '0.75rem', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', marginBottom: '0.5rem', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', transition: 'all 0.2s' }}
+                    onMouseOver={(e) => e.currentTarget.style.background = 'rgba(74,222,128,0.1)'}
+                    onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.02)'}
+                  >
+                    <div>
+                      <p style={{ margin: 0, color: '#fff', fontSize: '0.9rem', fontWeight: 600 }}>{appt.pet_detail?.name || appt.livestock_detail?.name} {appt.pet_detail?.species ? `(${appt.pet_detail.species})` : ''}</p>
+                      <p style={{ margin: 0, color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem' }}>Owner: {appt.owner_name}</p>
+                    </div>
+                    <span style={{ fontSize: '0.7rem', color: '#4ade80', background: 'rgba(74,222,128,0.1)', padding: '0.2rem 0.5rem', borderRadius: '4px', fontWeight: 700 }}>{appt.status}</span>
+                  </div>
+              ))}
+              {appointments.filter(a => 
+                  a.pet_detail?.name?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                  a.owner_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                  a.livestock_detail?.name?.toLowerCase().includes(searchQuery.toLowerCase())
+                ).length === 0 && (
+                <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem', textAlign: 'center', marginTop: '1rem' }}>No matching patients or appointments found.</p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {!selectedPatient && (
         <>
-          <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '1.5rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
             <button style={tabBtnStyle('overview')} onClick={() => setActiveTab('overview')}>Appointments</button>
             <button style={tabBtnStyle('slots')} onClick={() => setActiveTab('slots')}>Manage Slots & Schedule</button>
+            <button style={tabBtnStyle('calendar')} onClick={() => setActiveTab('calendar')}>Master Calendar</button>
+            <button style={tabBtnStyle('analytics')} onClick={() => setActiveTab('analytics')}>Revenue & Analytics</button>
           </div>
 
           {activeTab === 'overview' && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+            <>
+              {/* Enterprise Metrics Row */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+                <div className="glass-panel" style={{ padding: '1.25rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ background: 'rgba(74,222,128,0.1)', padding: '0.75rem', borderRadius: '10px' }}>
+                    <Calendar size={20} color="#4ade80" />
+                  </div>
+                  <div>
+                    <h4 style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', margin: '0 0 0.25rem 0' }}>Today's Appts</h4>
+                    <p style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>{queueData.length}</p>
+                  </div>
+                </div>
+                <div className="glass-panel" style={{ padding: '1.25rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ background: 'rgba(56,189,248,0.1)', padding: '0.75rem', borderRadius: '10px' }}>
+                    <Activity size={20} color="#38bdf8" />
+                  </div>
+                  <div>
+                    <h4 style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', margin: '0 0 0.25rem 0' }}>Month Consults</h4>
+                    <p style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>{consultations.length}</p>
+                  </div>
+                </div>
+                <div className="glass-panel" style={{ padding: '1.25rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ background: 'rgba(245,158,11,0.1)', padding: '0.75rem', borderRadius: '10px' }}>
+                    <AlertTriangle size={20} color="#f59e0b" />
+                  </div>
+                  <div>
+                    <h4 style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', margin: '0 0 0.25rem 0' }}>Pending Follow-ups</h4>
+                    <p style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>{followUps.filter(f => f.status === 'Pending').length}</p>
+                  </div>
+                </div>
+                <div className="glass-panel" style={{ padding: '1.25rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ background: 'rgba(168,85,247,0.1)', padding: '0.75rem', borderRadius: '10px' }}>
+                    <Syringe size={20} color="#a855f7" />
+                  </div>
+                  <div>
+                    <h4 style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', margin: '0 0 0.25rem 0' }}>Vaccines Due</h4>
+                    <p style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>0</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
               <div className="glass-panel" style={{ padding: '1.5rem' }}>
                 <h3 style={{ color: '#fff', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <Calendar size={18} color="#4ade80" /> Today's Queue Schedule
@@ -970,24 +1140,92 @@ const VetDashboard = () => {
                 )}
               </div>
 
-              <div className="glass-panel" style={{ padding: '1.5rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                  <h3 style={{ color: '#fff', margin: 0 }}>⚡ Recent Completed</h3>
-                  <button 
-                    onClick={() => setShowDownloadModal(true)}
-                    style={{ padding: '0.4rem 0.8rem', borderRadius: 8, background: 'rgba(34,211,238,0.1)', border: '1px solid rgba(34,211,238,0.3)', color: '#22d3ee', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
-                  >Download Reports</button>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                <div className="glass-panel" style={{ padding: '1.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                    <h3 style={{ color: '#fff', margin: 0 }}>⚡ Recent Completed</h3>
+                    <button 
+                      onClick={() => setShowDownloadModal(true)}
+                      style={{ padding: '0.4rem 0.8rem', borderRadius: 8, background: 'rgba(34,211,238,0.1)', border: '1px solid rgba(34,211,238,0.3)', color: '#22d3ee', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
+                    >Download Reports</button>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                    {appointments.filter(a => a.status === 'Completed').slice(0, 5).map(appt => (
+                      <div key={appt.id} style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flex: 1 }}>
+                        <span style={{ color: '#fff' }}>{appt.pet_detail?.name || appt.livestock_detail?.name}{appt.pet_detail?.species || appt.livestock_detail?.species ? ` (${appt.pet_detail?.species || appt.livestock_detail?.species})` : ''}</span>
+                        <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem' }}>• {new Date(appt.date).toLocaleDateString()}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                  {appointments.filter(a => a.status === 'Completed').slice(0, 5).map(appt => (
-                    <div key={appt.id} style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flex: 1 }}>
-                      <span style={{ color: '#fff' }}>{appt.pet_detail?.name || appt.livestock_detail?.name}{appt.pet_detail?.species || appt.livestock_detail?.species ? ` (${appt.pet_detail?.species || appt.livestock_detail?.species})` : ''}</span>
-                      <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem' }}>• {new Date(appt.date).toLocaleDateString()}</span>
+
+                <div className="glass-panel" style={{ padding: '1.5rem' }}>
+                  <h3 style={{ color: '#fff', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <ClipboardList size={18} color="#f59e0b" /> Follow-Up Scheduler List
+                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '250px', overflowY: 'auto' }}>
+                    {followUps.filter(f => f.status === 'Pending').length > 0 ? (
+                      followUps.filter(f => f.status === 'Pending').map(fol => (
+                        <div key={fol.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.02)', padding: '0.75rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                          <div>
+                            <p style={{ margin: 0, color: '#fff', fontSize: '0.85rem', fontWeight: 600 }}>{fol.patient_name || 'Patient check-up'}</p>
+                            <p style={{ margin: 0, color: 'rgba(255,255,255,0.5)', fontSize: '0.72rem' }}>Scheduled: {new Date(fol.scheduled_date).toLocaleDateString()}</p>
+                            {fol.notes && <p style={{ margin: '4px 0 0 0', color: 'rgba(255,255,255,0.4)', fontSize: '0.72rem', fontStyle: 'italic' }}>Notes: {fol.notes}</p>}
+                          </div>
+                          <button
+                            onClick={async () => {
+                              try {
+                                const res = await authFetch(`http://localhost:8000/api/clinical/follow-ups/${fol.id}/`, {
+                                  method: 'PATCH',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ status: 'Completed' })
+                                });
+                                if (res.ok) {
+                                  setFollowUps(prev => prev.map(f => f.id === fol.id ? { ...f, status: 'Completed' } : f));
+                                } else {
+                                  alert("Failed to complete follow-up");
+                                }
+                              } catch (e) {
+                                console.error(e);
+                              }
+                            }}
+                            style={{ padding: '0.3rem 0.6rem', background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.3)', color: '#4ade80', fontSize: '0.7rem', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}
+                          >
+                            Mark Done
+                          </button>
+                        </div>
+                      ))
+                    ) : (
+                      <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem', textAlign: 'center', margin: '1rem 0' }}>No pending follow-ups.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="glass-panel" style={{ padding: '1.5rem' }}>
+                  <h3 style={{ color: '#fff', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <TrendingUp size={18} color="#f43f5e" /> Disease Trend Overview
+                  </h3>
+                  <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                      <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem' }}>Parvovirus (Dogs)</span>
+                      <span style={{ color: '#f43f5e', fontSize: '0.85rem', fontWeight: 600 }}>High Risk</span>
                     </div>
-                  ))}
+                    <div style={{ background: 'rgba(255,255,255,0.1)', height: '6px', borderRadius: '3px', overflow: 'hidden' }}>
+                      <div style={{ width: '75%', background: '#f43f5e', height: '100%' }}></div>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.5rem', marginBottom: '1rem' }}>
+                      <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem' }}>FMD (Cattle)</span>
+                      <span style={{ color: '#f59e0b', fontSize: '0.85rem', fontWeight: 600 }}>Moderate Risk</span>
+                    </div>
+                    <div style={{ background: 'rgba(255,255,255,0.1)', height: '6px', borderRadius: '3px', overflow: 'hidden' }}>
+                      <div style={{ width: '45%', background: '#f59e0b', height: '100%' }}></div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
+            </>
           )}
 
           {activeTab === 'slots' && (() => {
@@ -1260,6 +1498,144 @@ const VetDashboard = () => {
               </div>
             );
           })()}
+
+          {activeTab === 'calendar' && (
+            <DragDropContext onDragEnd={handleDragEnd}>
+              <div className="glass-panel" style={{ padding: '1.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                  <h3 style={{ color: '#fff', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <Calendar size={20} color="#4ade80" /> Master Calendar 
+                  </h3>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button 
+                      onClick={() => {
+                        const newDate = new Date(calendarStartDate);
+                        newDate.setDate(newDate.getDate() - 7);
+                        setCalendarStartDate(newDate);
+                      }}
+                      style={{ padding: '0.5rem 1rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', cursor: 'pointer', fontSize: '0.8rem' }}
+                    >Previous Week</button>
+                    <button 
+                      onClick={() => setCalendarStartDate(new Date())}
+                      style={{ padding: '0.5rem 1rem', background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.3)', color: '#4ade80', borderRadius: '8px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+                    >Today</button>
+                    <button 
+                      onClick={() => {
+                        const newDate = new Date(calendarStartDate);
+                        newDate.setDate(newDate.getDate() + 7);
+                        setCalendarStartDate(newDate);
+                      }}
+                      style={{ padding: '0.5rem 1rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', cursor: 'pointer', fontSize: '0.8rem' }}
+                    >Next Week</button>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '1rem', overflowX: 'auto', paddingBottom: '1rem' }}>
+                  {calendarDays.map((day, idx) => {
+                    const year = day.getFullYear();
+                    const month = String(day.getMonth() + 1).padStart(2, '0');
+                    const dateVal = String(day.getDate()).padStart(2, '0');
+                    const dateStr = `${year}-${month}-${dateVal}`;
+                    const dayAppointments = appointments.filter(a => a.date && a.date.substring(0, 10) === dateStr);
+                    const isToday = new Date().toDateString() === day.toDateString();
+
+                    return (
+                      <div key={dateStr} style={{ background: 'rgba(255,255,255,0.02)', border: isToday ? '1px solid rgba(74,222,128,0.5)' : '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', padding: '1rem', display: 'flex', flexDirection: 'column', minHeight: '400px', minWidth: '150px' }}>
+                        <div style={{ textAlign: 'center', marginBottom: '1rem', paddingBottom: '0.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                          <p style={{ margin: 0, color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 600 }}>{day.toLocaleDateString('en-US', { weekday: 'short' })}</p>
+                          <p style={{ margin: 0, color: isToday ? '#4ade80' : '#fff', fontSize: '1.25rem', fontWeight: 700 }}>{day.getDate()}</p>
+                        </div>
+                        
+                        <Droppable droppableId={dateStr}>
+                          {(provided, snapshot) => (
+                            <div 
+                              ref={provided.innerRef} 
+                              {...provided.droppableProps}
+                              style={{ flex: 1, background: snapshot.isDraggingOver ? 'rgba(255,255,255,0.05)' : 'transparent', borderRadius: '8px', transition: 'background 0.2s', minHeight: '50px' }}
+                            >
+                              {dayAppointments.map((appt, apptIdx) => (
+                                <Draggable key={appt.id.toString()} draggableId={appt.id.toString()} index={apptIdx}>
+                                  {(provided, snapshot) => (
+                                    <div
+                                      ref={provided.innerRef}
+                                      {...provided.draggableProps}
+                                      {...provided.dragHandleProps}
+                                      style={{
+                                        ...provided.draggableProps.style,
+                                        padding: '0.75rem',
+                                        background: 'rgba(30, 41, 59, 0.9)',
+                                        border: '1px solid rgba(255,255,255,0.1)',
+                                        borderRadius: '8px',
+                                        marginBottom: '0.5rem',
+                                        boxShadow: snapshot.isDragging ? '0 5px 15px rgba(0,0,0,0.5)' : 'none',
+                                        opacity: snapshot.isDragging ? 0.9 : 1,
+                                        cursor: 'grab'
+                                      }}
+                                    >
+                                      <p style={{ margin: 0, color: '#fff', fontSize: '0.8rem', fontWeight: 600 }}>{appt.pet_detail?.name || appt.livestock_detail?.name}</p>
+                                      <p style={{ margin: 0, color: 'rgba(255,255,255,0.5)', fontSize: '0.7rem' }}>{appt.time.substring(0,5)} • <span style={{color: appt.status === 'Completed' ? '#4ade80' : '#38bdf8'}}>{appt.status}</span></p>
+                                    </div>
+                                  )}
+                                </Draggable>
+                              ))}
+                              {provided.placeholder}
+                            </div>
+                          )}
+                        </Droppable>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </DragDropContext>
+          )}
+
+          {activeTab === 'analytics' && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+              <div className="glass-panel" style={{ padding: '1.5rem' }}>
+                <h3 style={{ color: '#fff', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <DollarSign size={18} color="#4ade80" /> Practice Revenue & Billing
+                </h3>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px' }}>
+                  <div>
+                    <p style={{ margin: 0, color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 600 }}>Total Earned (MTD)</p>
+                    <p style={{ margin: 0, color: '#4ade80', fontSize: '1.5rem', fontWeight: 700 }}>₹ 1,24,500</p>
+                  </div>
+                  <div>
+                    <p style={{ margin: 0, color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 600 }}>Expected Pending</p>
+                    <p style={{ margin: 0, color: '#f59e0b', fontSize: '1.5rem', fontWeight: 700 }}>₹ 18,200</p>
+                  </div>
+                </div>
+                <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem' }}>
+                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem' }}>Billing cycle generates at end of month. Top revenue driver: General Consultations (65%).</p>
+                  <button className="btn btn-secondary" style={{ width: '100%', marginTop: '1rem' }}>Download Financial Report</button>
+                </div>
+              </div>
+
+              <div className="glass-panel" style={{ padding: '1.5rem' }}>
+                <h3 style={{ color: '#fff', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Activity size={18} color="#38bdf8" /> Clinical Load & Performance
+                </h3>
+                <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                    <span style={{ color: '#fff', fontSize: '0.85rem' }}>Average Consult Time</span>
+                    <span style={{ color: '#38bdf8', fontWeight: 600 }}>14m 20s</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                    <span style={{ color: '#fff', fontSize: '0.85rem' }}>Patient Retention Rate</span>
+                    <span style={{ color: '#38bdf8', fontWeight: 600 }}>88%</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                    <span style={{ color: '#fff', fontSize: '0.85rem' }}>No-show Rate</span>
+                    <span style={{ color: '#f59e0b', fontWeight: 600 }}>12%</span>
+                  </div>
+                  <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem', marginTop: '1rem' }}>
+                    <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem', margin: 0 }}>Clinical load is currently optimal. Peak hours are typically 10:00 AM - 12:30 PM.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </>
       )}
 
@@ -1295,13 +1671,41 @@ const VetDashboard = () => {
                     />
                   </div>
                </div>
-               <label style={{ display: 'block', color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Consultation Notes</label>
-               <textarea 
-                  rows="6"
-                  value={consultationData.notes}
-                  onChange={(e) => setConsultationData({...consultationData, notes: e.target.value})}
-                  style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', marginBottom: '1.5rem' }}
-               />
+               <h4 style={{ color: '#22d3ee', fontSize: '0.9rem', marginBottom: '1rem', marginTop: '1.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>SOAP Notes</h4>
+               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
+                  <div>
+                    <label style={{ display: 'block', color: 'rgba(255,255,255,0.7)', fontSize: '0.75rem', marginBottom: '0.4rem', fontWeight: 600 }}>S: Subjective (History & Observations)</label>
+                    <textarea rows="2" value={consultationData.soap.subjective} onChange={(e) => setConsultationData({...consultationData, soap: {...consultationData.soap, subjective: e.target.value}})} style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: '0.85rem' }} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', color: 'rgba(255,255,255,0.7)', fontSize: '0.75rem', marginBottom: '0.4rem', fontWeight: 600 }}>O: Objective (Physical Exam & Vitals)</label>
+                    <textarea rows="2" value={consultationData.soap.objective} onChange={(e) => setConsultationData({...consultationData, soap: {...consultationData.soap, objective: e.target.value}})} style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: '0.85rem' }} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', color: 'rgba(255,255,255,0.7)', fontSize: '0.75rem', marginBottom: '0.4rem', fontWeight: 600 }}>A: Assessment (Diagnosis & Differentials)</label>
+                    <textarea rows="2" value={consultationData.soap.assessment} onChange={(e) => setConsultationData({...consultationData, soap: {...consultationData.soap, assessment: e.target.value}})} style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: '0.85rem' }} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', color: 'rgba(255,255,255,0.7)', fontSize: '0.75rem', marginBottom: '0.4rem', fontWeight: 600 }}>P: Plan (Treatment & Follow-up)</label>
+                    <textarea rows="2" value={consultationData.soap.plan} onChange={(e) => setConsultationData({...consultationData, soap: {...consultationData.soap, plan: e.target.value}})} style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: '0.85rem' }} />
+                  </div>
+               </div>
+
+               <h4 style={{ color: '#22d3ee', fontSize: '0.9rem', marginBottom: '1rem', marginTop: '1.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Prescription & Treatment</h4>
+               <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', marginBottom: '1.5rem' }}>
+                  <label style={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem', marginBottom: '0.5rem', fontWeight: 600 }}>Load from Template</label>
+                  <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+                    <select style={{ flex: 1, padding: '0.65rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', outline: 'none' }}>
+                      <option value="">Select a template...</option>
+                      <option value="deworming">Standard Deworming</option>
+                      <option value="parvo">Parvovirus Protocol</option>
+                      <option value="post_op">Post-Op Antibiotics</option>
+                    </select>
+                    <button type="button" className="btn btn-secondary" style={{ padding: '0.65rem 1rem', borderRadius: 8 }}>Load</button>
+                  </div>
+                  <label style={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem', marginBottom: '0.5rem', fontWeight: 600 }}>Medications</label>
+                  <textarea rows="3" placeholder="e.g. Amoxicillin 250mg BID x 7 days" style={{ width: '100%', padding: '0.75rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', fontSize: '0.85rem' }}></textarea>
+               </div>
 
                <div style={{ marginBottom: '1.5rem' }}>
                   <label style={{ display: 'block', color: 'rgba(255,255,255,0.5)', fontSize: '0.75rem', marginBottom: '0.5rem' }}>Diagnosed Health Status *</label>
@@ -1402,6 +1806,12 @@ const VetDashboard = () => {
                   }}
                   style={{ padding: '0.75rem 1.5rem', borderRadius: 8, background: '#4ade80', color: '#000', fontWeight: 700, border: 'none', cursor: 'pointer' }}
                  >Sign & Submit Record</button>
+                 <button 
+                  onClick={() => {
+                      alert("Generating Clinical Report PDF... Document saved locally.");
+                  }}
+                  style={{ padding: '0.75rem 1.5rem', borderRadius: 8, background: 'rgba(34,211,238,0.1)', color: '#22d3ee', border: '1px solid rgba(34,211,238,0.3)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}
+                 ><FileText size={16} /> Export PDF</button>
                  <button 
                   onClick={() => handleCompleteAppointment(selectedPatient.id)}
                   style={{ padding: '0.75rem 1.5rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer' }}

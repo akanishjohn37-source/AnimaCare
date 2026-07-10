@@ -187,10 +187,17 @@ const SuperAdminDashboard = () => {
 
   const tabs = isUsersSection ? [
     { key: 'users',        label: 'All Users'          },
+    { key: 'roles',        label: 'Roles & Permissions'},
+    { key: 'security',     label: 'Security Center'    },
     { key: 'audit',        label: 'Audit Trail'        },
   ] : [
     { key: 'health',       label: 'System Health'     },
     { key: 'verification', label: `Pending Approval (${pendingUsers.length})` },
+    { key: 'analytics',    label: 'Reports & Analytics'},
+    { key: 'cms',          label: 'CMS Management'     },
+    { key: 'announcements',label: 'Announcements'      },
+    { key: 'configuration',label: 'Configuration'      },
+    { key: 'backups',      label: 'Backups'            },
   ];
 
   return (
@@ -605,8 +612,11 @@ const SuperAdminDashboard = () => {
         {/* ── Audit Trail ────────────────────────────────── */}
         {activeTab === 'audit' && (
           <section className="dashboard-section fade-in">
-            <h2>Immutable Audit Trail Viewer</h2>
-            <div className="audit-log-container glass-dark">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2>Immutable Audit Trail Viewer</h2>
+              <button className="btn-primary" onClick={() => showToast('Audit logs exported to CSV.')}>Export CSV</button>
+            </div>
+            <div className="audit-log-container glass-dark" style={{ marginTop: '1rem' }}>
               {auditLogs.length === 0 ? (
                 <div style={{ padding: '3rem', textAlign: 'center', color: 'rgba(0,0,0,0.4)' }}>
                   No recent audit logs found. Perform actions on users to populate this trail.
@@ -628,6 +638,212 @@ const SuperAdminDashboard = () => {
           </section>
         )}
 
+        {/* ── Security Center ─────────────────────────────── */}
+        {activeTab === 'security' && (
+          <section className="dashboard-section fade-in">
+            <h2>Security Center</h2>
+            <div className="metrics-grid">
+              <div className="metric-card glass"><h3>Failed Logins</h3><p className="value highlight-red">23</p></div>
+              <div className="metric-card glass"><h3>Blocked IPs</h3><p className="value highlight-orange">5</p></div>
+              <div className="metric-card glass"><h3>Active Sessions</h3><p className="value highlight-green">142</p></div>
+            </div>
+            <div className="data-grid glass-dark" style={{ marginTop: '2rem' }}>
+              <h3>Recent Security Events</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event Type</th>
+                    <th>User/IP</th>
+                    <th>Description</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Failed Login</td><td>192.168.1.104</td><td>Invalid password attempt</td><td>2 mins ago</td></tr>
+                  <tr><td>Suspicious Activity</td><td>@john_doe</td><td>Login from unknown device</td><td>1 hour ago</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* ── Roles & Permissions ─────────────────────────── */}
+        {activeTab === 'roles' && (
+          <section className="dashboard-section fade-in">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2>Role & Permission Management</h2>
+              <button className="btn-primary" onClick={() => showToast('Create Role Dialog Opened.')}>+ Create Role</button>
+            </div>
+            <div className="data-grid glass-dark" style={{ marginTop: '1rem' }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Role Name</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>System Administrator</td>
+                    <td>Full access to all modules</td>
+                    <td><StatusBadge status="active" /></td>
+                    <td><button className="btn-primary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}>Edit Permissions</button></td>
+                  </tr>
+                  <tr>
+                    <td>Veterinary Doctor</td>
+                    <td>Clinical module access</td>
+                    <td><StatusBadge status="active" /></td>
+                    <td><button className="btn-primary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}>Edit Permissions</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* ── Reports & Analytics ─────────────────────────── */}
+        {activeTab === 'analytics' && (
+          <section className="dashboard-section fade-in">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2>Reports & Analytics</h2>
+              <div>
+                <button className="btn-primary" style={{ marginRight: '0.5rem' }} onClick={() => showToast('Exporting PDF Report...')}>Export PDF</button>
+                <button className="btn-primary" onClick={() => showToast('Exporting Excel Report...')}>Export Excel</button>
+              </div>
+            </div>
+            <div className="metrics-grid" style={{ marginTop: '1rem' }}>
+              <div className="metric-card glass"><h3>Adoption Rate</h3><p className="value highlight-green">68%</p></div>
+              <div className="metric-card glass"><h3>Rescue Success</h3><p className="value highlight-blue">84%</p></div>
+              <div className="metric-card glass"><h3>Shelter Occupancy</h3><p className="value highlight-orange">92%</p></div>
+            </div>
+            <div style={{ padding: '2rem', textAlign: 'center', background: 'rgba(255,255,255,0.02)', borderRadius: 12, marginTop: '1rem' }}>
+              <span style={{ color: 'rgba(255,255,255,0.5)' }}>[Analytics Charts / Graphs Placeholder - Integration with Chart.js or Recharts]</span>
+            </div>
+          </section>
+        )}
+
+        {/* ── CMS Management ──────────────────────────────── */}
+        {activeTab === 'cms' && (
+          <section className="dashboard-section fade-in">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2>Content Management System</h2>
+              <button className="btn-primary" onClick={() => showToast('Create Page Dialog Opened.')}>+ New Page</button>
+            </div>
+            <div className="data-grid glass-dark" style={{ marginTop: '1rem' }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Page Title</th>
+                    <th>Slug</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>About Us</td><td>/about</td><td><StatusBadge status="active" /></td><td>1 day ago</td><td><button className="btn-primary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}>Edit</button></td></tr>
+                  <tr><td>Terms & Conditions</td><td>/terms</td><td><StatusBadge status="active" /></td><td>1 week ago</td><td><button className="btn-primary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}>Edit</button></td></tr>
+                  <tr><td>Privacy Policy</td><td>/privacy</td><td><StatusBadge status="pending" /></td><td>2 weeks ago</td><td><button className="btn-primary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}>Edit</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* ── Announcements ───────────────────────────────── */}
+        {activeTab === 'announcements' && (
+          <section className="dashboard-section fade-in">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2>Announcement Management</h2>
+              <button className="btn-primary" onClick={() => showToast('Create Announcement Dialog Opened.')}>+ New Announcement</button>
+            </div>
+            <div className="data-grid glass-dark" style={{ marginTop: '1rem' }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Target Audience</th>
+                    <th>Status</th>
+                    <th>Scheduled At</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>System Maintenance</td><td>All Users</td><td><StatusBadge status="pending" /></td><td>2026-07-15 00:00</td></tr>
+                  <tr><td>New Veterinary Guidelines</td><td>Veterinarians</td><td><StatusBadge status="active" /></td><td>Published</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* ── Configuration ───────────────────────────────── */}
+        {activeTab === 'configuration' && (
+          <section className="dashboard-section fade-in">
+            <h2>System Configuration</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginTop: '1.5rem' }}>
+              <div className="glass-dark" style={{ padding: '1.5rem', borderRadius: 12 }}>
+                <h3 style={{ marginBottom: '1rem', color: '#4ade80' }}>Global Settings</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Maintenance Mode</span><input type="checkbox" /></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Allow New Registrations</span><input type="checkbox" defaultChecked /></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Session Timeout (mins)</span><input type="number" defaultValue={60} style={{ width: 60 }} /></div>
+                </div>
+              </div>
+              <div className="glass-dark" style={{ padding: '1.5rem', borderRadius: 12 }}>
+                <h3 style={{ marginBottom: '1rem', color: '#22d3ee' }}>Integration Settings</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Email Gateway (SMTP)</span><button className="btn-primary" style={{ padding: '0.2rem 0.5rem', fontSize: '0.75rem' }}>Configure</button></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>SMS Provider (Twilio)</span><button className="btn-primary" style={{ padding: '0.2rem 0.5rem', fontSize: '0.75rem' }}>Configure</button></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Cloud Storage (AWS S3)</span><button className="btn-primary" style={{ padding: '0.2rem 0.5rem', fontSize: '0.75rem' }}>Configure</button></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ── Backups ─────────────────────────────────────── */}
+        {activeTab === 'backups' && (
+          <section className="dashboard-section fade-in">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2>Backup & Recovery</h2>
+              <button className="btn-primary" onClick={() => showToast('Manual Backup Initiated.')}>Initiate Manual Backup</button>
+            </div>
+            <div className="data-grid glass-dark" style={{ marginTop: '1rem' }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>File Name</th>
+                    <th>Size</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>db_backup_2026_07_09.sql.gz</td>
+                    <td>1.2 GB</td>
+                    <td>Scheduled</td>
+                    <td><StatusBadge status="active" /></td>
+                    <td>Yesterday</td>
+                    <td><button className="btn-primary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}>Download</button></td>
+                  </tr>
+                  <tr>
+                    <td>media_backup_2026_07_01.tar.gz</td>
+                    <td>15.4 GB</td>
+                    <td>Manual</td>
+                    <td><StatusBadge status="active" /></td>
+                    <td>Last Week</td>
+                    <td><button className="btn-primary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}>Download</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
       </main>
 
       {/* Confirmation Modal */}

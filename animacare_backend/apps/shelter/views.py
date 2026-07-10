@@ -330,3 +330,109 @@ class AdoptionApplicationViewSet(viewsets.ModelViewSet):
             message=f"Citizen {request.user.username} has cancelled their adoption application for {application.animal.name}."
         )
         return Response({'status': 'Application cancelled'})
+
+from .models import (
+    Volunteer, VolunteerTask, Donation, DonationReceipt, FeedingSchedule, QuarantineRecord,
+    AnimalHealthLog, AnimalTransfer, FosterCare, ShelterInventory, CageAllocation,
+    AnimalGallery, ShelterGallery, AdoptionFollowUp
+)
+from .serializers import (
+    VolunteerSerializer, VolunteerTaskSerializer, DonationSerializer, DonationReceiptSerializer,
+    FeedingScheduleSerializer, QuarantineRecordSerializer, AnimalHealthLogSerializer,
+    AnimalTransferSerializer, FosterCareSerializer, ShelterInventorySerializer,
+    CageAllocationSerializer, AnimalGallerySerializer, ShelterGallerySerializer,
+    AdoptionFollowUpSerializer
+)
+
+class VolunteerViewSet(viewsets.ModelViewSet):
+    queryset = Volunteer.objects.all()
+    serializer_class = VolunteerSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['status']
+    search_fields = ['name', 'email']
+
+class VolunteerTaskViewSet(viewsets.ModelViewSet):
+    queryset = VolunteerTask.objects.all()
+    serializer_class = VolunteerTaskSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['status']
+    search_fields = ['task_name']
+
+class DonationViewSet(viewsets.ModelViewSet):
+    queryset = Donation.objects.all()
+    serializer_class = DonationSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['donation_type']
+    search_fields = ['donor_name']
+
+class DonationReceiptViewSet(viewsets.ModelViewSet):
+    queryset = DonationReceipt.objects.all()
+    serializer_class = DonationReceiptSerializer
+
+class FeedingScheduleViewSet(viewsets.ModelViewSet):
+    queryset = FeedingSchedule.objects.all()
+    serializer_class = FeedingScheduleSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['animal']
+    search_fields = ['food_type']
+
+class QuarantineRecordViewSet(viewsets.ModelViewSet):
+    queryset = QuarantineRecord.objects.all()
+    serializer_class = QuarantineRecordSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['status', 'animal']
+    search_fields = ['reason']
+
+class AnimalHealthLogViewSet(viewsets.ModelViewSet):
+    queryset = AnimalHealthLog.objects.all()
+    serializer_class = AnimalHealthLogSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['animal']
+    search_fields = ['observations']
+
+class AnimalTransferViewSet(viewsets.ModelViewSet):
+    queryset = AnimalTransfer.objects.all()
+    serializer_class = AnimalTransferSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['status']
+    search_fields = ['reason']
+
+class FosterCareViewSet(viewsets.ModelViewSet):
+    queryset = FosterCare.objects.all()
+    serializer_class = FosterCareSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['status']
+    search_fields = ['foster_parent_name']
+
+class ShelterInventoryViewSet(viewsets.ModelViewSet):
+    queryset = ShelterInventory.objects.all()
+    serializer_class = ShelterInventorySerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['item_type']
+    search_fields = ['item_name']
+
+class CageAllocationViewSet(viewsets.ModelViewSet):
+    queryset = CageAllocation.objects.all()
+    serializer_class = CageAllocationSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['status', 'cage_type']
+    search_fields = ['cage_number']
+
+class AnimalGalleryViewSet(viewsets.ModelViewSet):
+    queryset = AnimalGallery.objects.all()
+    serializer_class = AnimalGallerySerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['animal']
+
+class ShelterGalleryViewSet(viewsets.ModelViewSet):
+    queryset = ShelterGallery.objects.all()
+    serializer_class = ShelterGallerySerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['shelter']
+
+class AdoptionFollowUpViewSet(viewsets.ModelViewSet):
+    queryset = AdoptionFollowUp.objects.all()
+    serializer_class = AdoptionFollowUpSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ['status', 'adoption']
+    search_fields = ['notes']
