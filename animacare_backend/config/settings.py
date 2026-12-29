@@ -26,10 +26,13 @@ load_dotenv(BASE_DIR / '.env')
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-*eg!(rm$$*(xq8hhhuscu7+3!+77i)iej)3dtugb=ekbjxsque'
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'django-insecure-*eg!(rm$$*(xq8hhhuscu7+3!+77i)iej)3dtugb=ekbjxsque',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true' if 'RENDER' in os.environ else True
 
 ALLOWED_HOSTS = ['*']
 
@@ -97,10 +100,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 

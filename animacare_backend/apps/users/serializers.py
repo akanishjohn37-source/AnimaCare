@@ -134,15 +134,12 @@ class LoginSerializer(serializers.Serializer):
         password = data['password']
         
         user = None
-        # Try finding the user by either username or email
-        try:
-            user_obj = User.objects.get(Q(username__iexact=username_or_email) | Q(email__iexact=username_or_email))
-            # Now authenticate using the exact username found
+        user_obj = (
+            User.objects.filter(username__iexact=username_or_email).first()
+            or User.objects.filter(email__iexact=username_or_email).first()
+        )
+        if user_obj:
             user = authenticate(username=user_obj.username, password=password)
-        except User.DoesNotExist:
-            pass
-        except User.MultipleObjectsReturned:
-            pass
 
         if not user:
             raise serializers.ValidationError("Invalid credentials. Please try again.")
